@@ -54,7 +54,18 @@ binary paths and stable declaration signatures remain unchanged.
 
 ## Runtime composition and tools
 
-`src/runtime/harness.ts` composes the agent, persistence, policies and execution lifecycle.
+`src/runtime/harness.ts` is the composition root: it builds the agent, persistence,
+policies and execution lifecycle, and re-exports the public run API. The rest is split
+by responsibility:
+
+| Module | Responsibility |
+| --- | --- |
+| `harness-contracts.ts` | `CreateHarnessOptions`, `ZhivexHarness` and run option types |
+| `harness-instructions.ts` | System instructions filtered to the exposed tools |
+| `harness-binding.ts` | Durable harness fingerprint and cost/budget guardrails |
+| `harness-state.ts` | The only module-level registries keyed by harness, config or run options |
+| `run-harness.ts` | Run loop: continuity, task budgets, authorization, usage accounting |
+| `terminal-receipt.ts` | Completing a run from one approved local-tool receipt |
 Workspace tool definitions live in `src/tools/workspace.ts`; isolated execution
 tools live in `src/tools/execution.ts`. `src/tools/shared.ts` owns their common
 approval metadata, verifier diagnostics and terminal checkpoint identity.
