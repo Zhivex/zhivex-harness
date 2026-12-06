@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { resolveHarnessConfig } from '../packages/core/src/runtime/config.js';
-import { cancelHarnessRun, openHarnessPersistence } from '../packages/core/src/persistence/operations.js';
+import { openHarnessPersistence } from '../packages/core/src/persistence/operations.js';
+import { cancelHarnessRun } from '../packages/core/src/runtime/run-cancellation.js';
 import { TaskBudget, TASK_BUDGET_ACCOUNT_KEY } from '../packages/core/src/runtime/task-budget.js';
 import type { AgentRunState } from '@zhivex-ai/core';
 

@@ -1,3 +1,4 @@
+export const RUNTIME_DIAGNOSTICS_KEY = "zhivexRuntimeDiagnostics";
 import { z } from "zod";
 import { createRedactionPolicy } from "@zhivex-ai/agents";
 

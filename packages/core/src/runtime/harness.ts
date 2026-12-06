@@ -1,7 +1,7 @@
 import { parseKnownFilePreload, readKnownFilePreload, type KnownFilePreload } from "./known-file-preload.js";
 import { TaskBudget, TASK_BUDGET_KEY, inspectTaskBudgetSummary } from './task-budget.js';
 import { readTaskContinuity } from './task-continuity.js';
-import { compileTaskAcceptanceContract } from './task-acceptance.js';
+import { compileTaskAcceptanceContract } from '../kernel/records/task-acceptance.js';
 import { bindHarnessTaskBudget, openHarnessTaskBudget } from './task-budget-host.js';
 import { createTaskTelemetry, type TaskTelemetrySnapshot } from './task-telemetry.js';
 import { withSharedBudget, type HarnessSharedBudgetOptions } from "./shared-budget.js";
@@ -27,8 +27,8 @@ import { MODEL_BUDGET_KEY, createModelBudget, workBudgetReached } from "./model-
 import { createRepairProgress } from "./repair-progress.js";
 import { captureTaskSources, createTaskTools, taskSources, TASK_SOURCE_KEY, ASSISTANT_RESPONSE_KEY, assistantResponses, captureAssistantResponses } from "../context/task-memory.js";
 import { bindTaskAcceptanceHost, withTaskAcceptanceRun } from './task-acceptance-host.js';
-import { readTaskAcceptanceLedger, taskAcceptanceCheckpointStore, type TaskAcceptanceLedger } from './task-acceptance-record.js';
-import type { TaskAcceptanceContract } from './task-acceptance.js';
+import { readTaskAcceptanceLedger, taskAcceptanceCheckpointStore, type TaskAcceptanceLedger } from '../kernel/records/task-acceptance-record.js';
+import type { TaskAcceptanceContract } from '../kernel/records/task-acceptance.js';
 import { nativeTaskTools } from './task-acceptance-native.js';
 import { COMPACTION_STRATEGY, compactMessages, compactedTaskSources, compactedAssistantResponses } from "../context/compaction.js";
 import { createAdaptiveCompaction, estimateMessages } from "../context/adaptive-compaction.js";

@@ -3,7 +3,7 @@ import { expect, test } from 'bun:test';
 import type { AgentRunState, AgentRunStore, AgentToolCallJournalEntry } from '@zhivex-ai/core';
 import { exportHarnessGovernanceReport, harnessGovernanceReportSchema, renderHarnessGovernanceMarkdown } from '../packages/core/src/persistence/governance-report.js';
 import { APPROVAL_HISTORY_KEY, approvalInputDigest } from '../packages/core/src/approvals/approval-history.js';
-import { nextTaskAcceptanceLedger, TASK_ACCEPTANCE_KEY, TASK_ACCEPTANCE_EVIDENCE_KEY } from '../packages/core/src/runtime/task-acceptance-record.js';
+import { nextTaskAcceptanceLedger, TASK_ACCEPTANCE_KEY, TASK_ACCEPTANCE_EVIDENCE_KEY } from '../packages/core/src/kernel/records/task-acceptance-record.js';
 const sha='sha256:'+'a'.repeat(64);
 const state=(overrides:Partial<AgentRunState>={})=>({runId:'private-run',revision:1,status:'completed',messages:[],pendingApprovals:[],childRuns:[],metadata:{},...overrides} as AgentRunState);
 const store=(states:AgentRunState[],journal:AgentToolCallJournalEntry[]=[]):AgentRunStore=>({

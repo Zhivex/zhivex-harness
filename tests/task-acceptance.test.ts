@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { compileTaskAcceptanceContract } from '../packages/core/src/runtime/task-acceptance.js';
+import { compileTaskAcceptanceContract } from '../packages/core/src/kernel/records/task-acceptance.js';
 import { validateTaskAcceptanceContract, validateTaskAcceptanceWorkspace } from '../packages/core/src/runtime/task-acceptance-validation.js';
 import { mkdtemp, mkdir, writeFile, symlink, link, rm } from 'node:fs/promises';
 import { resolveHarnessConfig } from '../packages/core/src/runtime/config.js';

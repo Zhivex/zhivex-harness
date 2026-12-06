@@ -27,9 +27,9 @@ import { HarnessExecutionError } from "../packages/core/src/kernel/errors.js";
 import { Workspace } from "../packages/core/src/workspace/workspace.js";
 import { inspectHarnessPolicy } from "../packages/core/src/runtime/policy-inspection.js";
 import { observeHarnessPolicyDecisions, type HarnessPolicyDecisionEvent } from "../packages/core/src/runtime/policy-decisions.js";
-import { withTaskAcceptanceDelivery, taskAcceptanceDeliveryDiagnostic, taskAcceptanceOutcome } from '../packages/core/src/runtime/task-acceptance-delivery.js';
-import { nextTaskAcceptanceLedger, TASK_ACCEPTANCE_EVIDENCE_KEY } from '../packages/core/src/runtime/task-acceptance-record.js';
-import { taskAcceptanceContractSchema } from '../packages/core/src/runtime/task-acceptance.js';
+import { withTaskAcceptanceDelivery, taskAcceptanceDeliveryDiagnostic, taskAcceptanceOutcome } from '../packages/core/src/kernel/records/task-acceptance-delivery.js';
+import { nextTaskAcceptanceLedger, TASK_ACCEPTANCE_EVIDENCE_KEY } from '../packages/core/src/kernel/records/task-acceptance-record.js';
+import { taskAcceptanceContractSchema } from '../packages/core/src/kernel/records/task-acceptance.js';
 
 const temporaryDirectories: string[] = [];
 

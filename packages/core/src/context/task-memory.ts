@@ -3,7 +3,7 @@ import { tool, serializeJsonValue, type ModelMessage, type ToolExecutionContext 
 import { createRedactionPolicy } from "@zhivex-ai/agents";
 import { z } from "zod";
 import { verifierSchema } from "../kernel/repair-verifier.js";
-import { readTaskAcceptanceLedger } from '../runtime/task-acceptance-record.js';
+import { readTaskAcceptanceLedger } from '../kernel/records/task-acceptance-record.js';
 
 const redact = createRedactionPolicy({ includeEmails: true });
 export const TASK_SOURCE_KEY = "zhivexTaskSources";

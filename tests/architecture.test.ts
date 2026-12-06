@@ -1,7 +1,7 @@
 import {execFileSync} from 'node:child_process';
 import { expect, test } from "bun:test";
 import path from "node:path";
-import { architectureViolations, checkArchitecture, sourceDependencies, engineBoundaryViolations, LOWER_LAYERS, layeringEdge } from "../scripts/check-architecture.js";
+import { architectureViolations, checkArchitecture, sourceDependencies, engineBoundaryViolations, LOWER_LAYERS } from "../scripts/check-architecture.js";
 
 test("source boundaries hold across runtime and Desktop", async () => {
   expect(await checkArchitecture(path.resolve(import.meta.dir, ".."))).toEqual([]);
@@ -61,20 +61,16 @@ test("implementation modules cannot depend back on their composition roots", () 
 });
 
 test("kernel is the lowest layer and lower layers cannot reach into runtime", () => {
-  const none = new Set<string>();
-  expect(architectureViolations("src/kernel/errors.ts", 'import { providerDiagnostic } from "./provider-diagnostics.js";', none)).toEqual([]);
-  expect(architectureViolations("src/kernel/errors.ts", 'import type { HarnessConfig } from "../runtime/config.js";', none)).toHaveLength(1);
-  expect(architectureViolations("src/kernel/errors.ts", 'import { Workspace } from "../workspace/workspace.js";', none)).toHaveLength(1);
-  expect(architectureViolations("src/kernel/errors.ts", 'import { z } from "zod";', none)).toEqual([]);
+  expect(architectureViolations("src/kernel/errors.ts", 'import { providerDiagnostic } from "./provider-diagnostics.js";')).toEqual([]);
+  expect(architectureViolations("src/kernel/errors.ts", 'import type { HarnessConfig } from "../runtime/config.js";')).toHaveLength(1);
+  expect(architectureViolations("src/kernel/errors.ts", 'import { Workspace } from "../workspace/workspace.js";')).toHaveLength(1);
+  expect(architectureViolations("src/kernel/errors.ts", 'import { z } from "zod";')).toEqual([]);
   for (const layer of LOWER_LAYERS) {
-    expect(architectureViolations(`src/${layer}/example.ts`, 'import { HarnessConfigError } from "../kernel/errors.js";', none)).toEqual([]);
-    expect(architectureViolations(`src/${layer}/example.ts`, 'import type { HarnessConfig } from "../runtime/config.js";', none)).toHaveLength(1);
+    expect(architectureViolations(`src/${layer}/example.ts`, 'import { HarnessConfigError } from "../kernel/errors.js";')).toEqual([]);
+    expect(architectureViolations(`src/${layer}/example.ts`, 'import type { HarnessConfig } from "../runtime/config.js";')).toHaveLength(1);
   }
-  const used = new Set<string>();
-  const baseline = new Set([layeringEdge("src/persistence/example.ts", "src/runtime/config.ts")]);
-  expect(architectureViolations("src/persistence/example.ts", 'import type { HarnessConfig } from "../runtime/config.js";', baseline, used)).toEqual([]);
-  expect([...used]).toEqual([...baseline]);
-  expect(architectureViolations("src/runtime/harness.ts", 'import { Workspace } from "../workspace/workspace.js";', none)).toEqual([]);
+  expect(architectureViolations("src/kernel/records/example.ts", 'import { HarnessConfigError } from "../errors.js";')).toEqual([]);
+  expect(architectureViolations("src/runtime/harness.ts", 'import { Workspace } from "../workspace/workspace.js";')).toEqual([]);
 });
 
 test("source root is reserved for entrypoints and package metadata", () => {

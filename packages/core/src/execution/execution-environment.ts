@@ -1,5 +1,5 @@
 import { EnvironmentPatchDriftError } from "./patch-diagnostics.js";
-import { assertTaskAcceptanceImport, taskAcceptanceChecks, confirmTaskAcceptanceImport } from '../runtime/task-acceptance-delivery.js';
+import { assertTaskAcceptanceImport, taskAcceptanceChecks, confirmTaskAcceptanceImport } from '../kernel/records/task-acceptance-delivery.js';
 import { acceptanceSnapshotDigest } from './acceptance-snapshot.js';
 import { observeOciPhase } from "./oci-observability.js";
 import { withWorkspaceMutation } from "../workspace/workspace-mutation-lock.js";

@@ -7,9 +7,9 @@ import type { AgentRunState } from "@zhivex-ai/agents";
 import { createFileAgentRunStore } from "@zhivex-ai/agents/ops";
 
 import { resolveHarnessConfig } from "../packages/core/src/runtime/config.js";
+import { cancelHarnessRun } from "../packages/core/src/runtime/run-cancellation.js";
 import {
   HARNESS_SQLITE_FILE,
-  cancelHarnessRun,
   cleanupHarnessRuns,
   inspectHarnessRun,
   listHarnessRuns,

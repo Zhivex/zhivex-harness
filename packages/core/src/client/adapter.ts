@@ -1,6 +1,6 @@
 import { persistClientTaskPreparationFailure, prepareClientTask, currentClientTask, keepClientTask, taskGitReview, taskReviewIdentity, taskHumanDecision } from './task-control-host.js';
 import { reviseHarnessTaskAcceptance } from '../runtime/task-acceptance-host.js';
-import { readTaskAcceptanceLedger } from '../runtime/task-acceptance-record.js';
+import { readTaskAcceptanceLedger } from '../kernel/records/task-acceptance-record.js';
 import { persistHarnessTaskDraft, readHarnessTaskDraft, openHarnessTaskBudget } from '../runtime/task-budget-host.js';
 import { projectHarnessTask, TaskProjectionFault, redactTaskDisplayText } from './task-projection-host.js';
 import { observeHarnessPolicyDecisions, createPolicyDecisionEvidence } from "../runtime/policy-decisions.js";
@@ -21,7 +21,7 @@ import { issueExplicitReviewResponses, issueRecordedApprovalResponses } from "..
 import { createHash, randomUUID } from "node:crypto";
 import type { AgentRunState } from "@zhivex-ai/agents";
 import { appendUserMessage, runHarness, runHarnessTask, type HarnessTaskRunOptions, type ZhivexHarness } from "../runtime/harness.js";
-import { cancelHarnessRun } from "../persistence/operations.js";
+import { cancelHarnessRun } from "../runtime/run-cancellation.js";
 import {
   openCliSessionStore,
   type CliSession,

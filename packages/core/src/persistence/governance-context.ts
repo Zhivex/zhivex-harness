@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import type { CliSessionStore } from './sessions.js';
-import { harnessPolicyDecisionEventSchema } from '../runtime/policy-decisions.js';
+import { harnessPolicyDecisionEventSchema } from '../kernel/records/policy-decision-event.js';
 import { changeEnvelopeSchema, verifyChangeEnvelope } from '../workspace/change-envelope.js';
 
 const digest=z.string().regex(/^sha256:[a-f0-9]{64}$/);

@@ -297,3 +297,11 @@ export const migrateHarnessConfigInput = (
 
 export const defaultHarnessNamespace = (workspace: string) =>
   `workspace-${createHash("sha256").update(workspace).digest("hex").slice(0, 16)}`;
+
+/** Project stored settings into the active SDK policy without inactive ceilings. */
+export const effectiveRuntimeBudget = (budget: HarnessConfig["budget"]) => {
+  const { unlimitedTokens, unlimitedSteps, unlimitedToolCalls, maxSteps, maxToolCalls,
+    maxInputTokens, maxOutputTokens, maxTotalTokens, ...technicalBudget } = budget;
+  return { ...technicalBudget, ...(unlimitedSteps ? {} : { maxSteps }), ...(unlimitedToolCalls ? {} : { maxToolCalls }),
+    ...(unlimitedTokens ? {} : { maxInputTokens, maxOutputTokens, maxTotalTokens }) };
+};

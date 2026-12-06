@@ -4,7 +4,7 @@ import { createMockLanguageModel } from '@zhivex-ai/agents/testing';
 import type { StreamEvent } from '@zhivex-ai/core';
 import { createHarness, runHarness, runHarnessTask } from '../packages/core/src/runtime/harness.js';
 import { initializeHarnessTaskBudget, inspectHarnessTaskBudget } from '../packages/core/src/runtime/task-budget-host.js';
-import { taskAcceptanceContractSchema } from '../packages/core/src/runtime/task-acceptance.js';
+import { taskAcceptanceContractSchema } from '../packages/core/src/kernel/records/task-acceptance.js';
 import { TASK_BUDGET_KEY } from '../packages/core/src/runtime/task-budget.js';
 import { createHarnessClientAdapter } from '../packages/core/src/client/adapter.js';
 import { openCliSessionStore } from '../packages/core/src/persistence/sessions.js';

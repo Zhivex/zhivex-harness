@@ -195,7 +195,7 @@ test("durable groups share the logical monetary ledger across member calls", asy
 
 
 test("generic root cancellation also closes the durable group's admission", async () => {
-  const { cancelHarnessRun } = await import("../packages/core/src/persistence/operations.js");
+  const { cancelHarnessRun } = await import("../packages/core/src/runtime/run-cancellation.js");
   const f = await fixture();
   try {
     let started!: () => void, release!: () => void;

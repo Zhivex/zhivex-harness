@@ -2,7 +2,7 @@ import type { ToolSet } from '@zhivex-ai/core';
 import type { HarnessConfig } from './config.js';
 import { resolvePackageCheckCommand } from '../execution/package-manager.js';
 import { createHarnessToolPolicy, type HarnessToolPolicy } from './tool-policy.js';
-import { compileTaskAcceptanceContract } from './task-acceptance.js';
+import { compileTaskAcceptanceContract } from '../kernel/records/task-acceptance.js';
 import { lstat, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { isHardIgnored } from '../workspace/path-policy.js';

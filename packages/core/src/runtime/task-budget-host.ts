@@ -3,7 +3,7 @@ import { runUsageLedgerWithPolicy, inspectTaskMonetaryUsage, type UsageAccountin
 import { TaskBudget, type TaskBudgetPolicy } from './task-budget.js';
 import { fingerprintAgentHarness, serializeJsonValue, type AgentRunState, type AgentStoreScope } from '@zhivex-ai/core';
 import type { AgentRunStore } from '@zhivex-ai/agents/ops';
-import { compileTaskAcceptanceContract } from './task-acceptance.js';
+import { compileTaskAcceptanceContract } from '../kernel/records/task-acceptance.js';
 import { randomUUID } from 'node:crypto';
 import { isTaskTransportModel } from './task-transport.js';
 

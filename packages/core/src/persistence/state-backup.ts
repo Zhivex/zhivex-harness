@@ -19,7 +19,7 @@ import type { SqliteAccessLease } from "./sqlite-access.js";
 import { validateStateDirectory } from "./state-directory.js";
 import { validateRecordedWorkspace } from "./recorded-workspace.js";
 import { sdkCanonicalKey, sdkLegacyKey, sdkRunKeyMatches } from "./sdk-store-identity.js";
-import { assertTaskBudgetBackupLinks } from '../runtime/task-budget.js';
+import { assertTaskBudgetBackupLinks } from '../kernel/records/task-budget-record.js';
 import { BUDGET_LEDGER_NAMESPACE, BUDGET_OWNER_NAMESPACE_KEY, budgetLedgerNamespace } from "../kernel/budget-ledger-scope.js";
 
 export const HARNESS_STATE_BACKUP_SCHEMA_VERSION = 1 as const;
