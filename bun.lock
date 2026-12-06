@@ -9,7 +9,7 @@
         "@zhivex-ai/anthropic": "0.16.2",
         "@zhivex-ai/azure-openai": "0.8.1",
         "@zhivex-ai/bedrock": "2.1.4",
-        "@zhivex-ai/core": "1.40.1",
+        "@zhivex-ai/core": "1.41.0",
         "@zhivex-ai/gemini": "0.16.1",
         "@zhivex-ai/meta": "0.4.0",
         "@zhivex-ai/openai": "0.19.1",
@@ -24,7 +24,7 @@
         "@types/bun": "1.4.5",
         "@types/node": "^26.6.11",
         "typescript": "7.0.2",
-        "typescript-compiler-api": "npm:typescript@7.0.2",
+        "typescript-compiler-api": "npm:typescript@6.0.3",
       },
       "optionalDependencies": {
         "@napi-rs/keyring": "2.1.2",
@@ -38,7 +38,7 @@
       },
       "dependencies": {
         "@zhivex-ai/agents": "1.12.0",
-        "@zhivex-ai/core": "1.40.1",
+        "@zhivex-ai/core": "1.41.0",
         "@zhivex-ai/harness": "1.8.0",
         "zod": "4.6.7",
       },
@@ -57,7 +57,7 @@
     },
   },
   "overrides": {
-    "@zhivex-ai/core": "1.40.1",
+    "@zhivex-ai/core": "1.41.0",
     "@zhivex-ai/harness": "link:.",
     "glob": "14.0.3",
     "minimatch": "11.0.4",
@@ -231,7 +231,7 @@
 
     "@zhivex-ai/code": ["@zhivex-ai/code@workspace:packages/cli"],
 
-    "@zhivex-ai/core": ["@zhivex-ai/core@1.40.1", "", { "dependencies": { "ws": "^8.22.1", "zod": "^4.6.7" }, "peerDependencies": { "@opentelemetry/api": "^1.9.0" }, "optionalPeers": ["@opentelemetry/api"] }, "sha512-3419leS2qvapbdyZDm7lpZZFqogMVOWYSLcSaUFvlKf8e8UI93J9uFYvXqhY9jEC8MBQJB7I2vWdh+6nSvOE1Q=="],
+    "@zhivex-ai/core": ["@zhivex-ai/core@1.41.0", "", { "dependencies": { "ws": "^8.22.1", "zod": "^4.6.7" }, "peerDependencies": { "@opentelemetry/api": "^1.9.0" }, "optionalPeers": ["@opentelemetry/api"] }, "sha512-xrLBpGCqEbxh+PKCiv6/86xjVgObyEEbDBzPc1gX3XlrWi96w9w7AKu+D5qu/Vgb3wVZPzb2yCUisRan9cscPA=="],
 
     "@zhivex-ai/gemini": ["@zhivex-ai/gemini@0.16.1", "", { "dependencies": { "@zhivex-ai/core": "^1.41.2", "zod": "^4.6.7" } }, "sha512-+5s/qrz9RQIr44puhjbX3DSduPre71JKI7vVsNduquZfPidvW6DYUDy5PMMk5b5z8EcCkcVzeMpfjyu6Y0U9Hw=="],
 
@@ -357,7 +357,7 @@
 
     "typescript": ["typescript@7.0.2", "", { "optionalDependencies": { "@typescript/typescript-aix-ppc64": "7.0.2", "@typescript/typescript-darwin-arm64": "7.0.2", "@typescript/typescript-darwin-x64": "7.0.2", "@typescript/typescript-freebsd-arm64": "7.0.2", "@typescript/typescript-freebsd-x64": "7.0.2", "@typescript/typescript-linux-arm": "7.0.2", "@typescript/typescript-linux-arm64": "7.0.2", "@typescript/typescript-linux-loong64": "7.0.2", "@typescript/typescript-linux-mips64el": "7.0.2", "@typescript/typescript-linux-ppc64": "7.0.2", "@typescript/typescript-linux-riscv64": "7.0.2", "@typescript/typescript-linux-s390x": "7.0.2", "@typescript/typescript-linux-x64": "7.0.2", "@typescript/typescript-netbsd-arm64": "7.0.2", "@typescript/typescript-netbsd-x64": "7.0.2", "@typescript/typescript-openbsd-arm64": "7.0.2", "@typescript/typescript-openbsd-x64": "7.0.2", "@typescript/typescript-sunos-x64": "7.0.2", "@typescript/typescript-win32-arm64": "7.0.2", "@typescript/typescript-win32-x64": "7.0.2" }, "bin": { "tsc": "bin/tsc" } }, "sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA=="],
 
-    "typescript-compiler-api": ["typescript@7.0.2", "", { "optionalDependencies": { "@typescript/typescript-aix-ppc64": "7.0.2", "@typescript/typescript-darwin-arm64": "7.0.2", "@typescript/typescript-darwin-x64": "7.0.2", "@typescript/typescript-freebsd-arm64": "7.0.2", "@typescript/typescript-freebsd-x64": "7.0.2", "@typescript/typescript-linux-arm": "7.0.2", "@typescript/typescript-linux-arm64": "7.0.2", "@typescript/typescript-linux-loong64": "7.0.2", "@typescript/typescript-linux-mips64el": "7.0.2", "@typescript/typescript-linux-ppc64": "7.0.2", "@typescript/typescript-linux-riscv64": "7.0.2", "@typescript/typescript-linux-s390x": "7.0.2", "@typescript/typescript-linux-x64": "7.0.2", "@typescript/typescript-netbsd-arm64": "7.0.2", "@typescript/typescript-netbsd-x64": "7.0.2", "@typescript/typescript-openbsd-arm64": "7.0.2", "@typescript/typescript-openbsd-x64": "7.0.2", "@typescript/typescript-sunos-x64": "7.0.2", "@typescript/typescript-win32-arm64": "7.0.2", "@typescript/typescript-win32-x64": "7.0.2" }, "bin": { "tsc": "bin/tsc" } }, "sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA=="],
+    "typescript-compiler-api": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
 
     "undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
 
