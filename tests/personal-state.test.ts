@@ -4,8 +4,8 @@ import {randomUUID} from 'node:crypto';
 import {createMockLanguageModel} from '@zhivex-ai/agents/testing';
 import {startManagedAssistant} from '../packages/core/src/application/assistant/managed/setup.js';
 import {startAssistantHost} from '../packages/core/src/application/assistant/host.js';
-import {readNotes} from '../packages/core/src/application/notes.js';
-import {readPersonalState} from '../packages/core/src/application/personal-state.js';
+import {readNotes} from '../packages/core/src/application/assistant/coordinator/notes.js';
+import {readPersonalState} from '../packages/core/src/application/assistant/coordinator/personal-state.js';
 import {connectApplication} from '../packages/core/src/application/client.js';
 
 test('personal projection paginates persisted tasks and refuses a stale agent binding', async () => {

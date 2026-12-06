@@ -5,12 +5,12 @@ export { readHarnessLocalCredentials } from "../client/local-transport.js";
 
 export { connectCoordinator, ApplicationCoordinatorError } from '../application/coordinator-client.js';
 export type { CoordinatorSnapshot, CoordinatorMethod } from '../application/coordinator-client.js';
-export type { PersonalSnapshot } from '../application/personal-state.js';
+export type { PersonalSnapshot } from '../application/contracts.js';
 
-export type {AutomationSnapshot, AutomationChange} from '../application/automation.js';
+export type {AutomationSnapshot, AutomationChange} from '../application/contracts.js';
 
-export type {AgendaSnapshot} from '../application/agenda.js';
+export type {AgendaSnapshot} from '../application/contracts.js';
 
-export type { NotesSnapshot } from '../application/notes.js';
+export type { NotesSnapshot } from '../application/contracts.js';
 
 export type {CodeContextSnapshot} from '../application/code/context.js';

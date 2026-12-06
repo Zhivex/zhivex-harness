@@ -1,24 +1,20 @@
 import type {ApplicationCatalogSnapshot, ApplicationHello, ApplicationError} from './contracts.js';
 import {connectApplication} from './client.js';
-import {readApplicationAgenda, prepareApplicationCalendarCreation} from './agenda.js';
-import {applicationAutomation} from './automation.js';
-import {readNotes} from './notes.js';
-import {readPersonalState} from './personal-state.js';
 import {manageApplication} from './management.js';
 import { createServer } from 'node:http';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { chmod, lstat, realpath, rename, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
-import { startManagedAssistant } from './assistant/managed/setup.js';
+import type { ManagedApplicationFactory } from './shared/managed-application.js';
 import type { CoordinatorSnapshot } from './coordinator-client.js';
 
 const requestSchema = z.object({version: z.number().int(), method: z.enum(['reply-watch-proposal', 'mail-draft-proposal', 'catalog', 'calendar-create-proposal', 'notes', 'agenda', 'authorization', 'automation', 'hello', 'personal-state', 'management', 'state', 'shutdown', 'shutdown-summary', 'action', 'code-configure', 'code-open', 'code-select', 'code-retry', 'code-tools', 'code-delivery']), input: z.unknown().optional()}).strict();
 const actionSchema = z.object({name: z.string(), value: z.unknown().optional()}).strict();
 const toolSchema = z.object({action: z.string(), value: z.unknown().optional()}).strict();
 /** One manager lease and one authenticated control endpoint per private application directory. */
-export async function startApplicationCoordinator(directory: string, options: Parameters<typeof startManagedAssistant>[1]) {
-  const manager = await startManagedAssistant(directory, options);
+export async function startApplicationCoordinatorHost(directory: string, startManager: ManagedApplicationFactory) {
+  const manager = await startManager(directory);
   let queue = Promise.resolve(), closing = false, closePromise: Promise<void> | undefined;
   let socketOwned = false, credentialsOwned = false;
   directory = await realpath(directory);
@@ -46,26 +42,7 @@ export async function startApplicationCoordinator(directory: string, options: Pa
         return {schemaVersion:1, generation, revision:createHash('sha256').update(JSON.stringify(body)).digest('hex'), ...body} satisfies ApplicationCatalogSnapshot;
       }
       case 'state': return state();
-      case 'reply-watch-proposal': {
-        const input = z.object({projectId: z.string(), watch: z.unknown()}).strict().parse(request.input);
-        const host = manager.currentHost(); if (!host) throw new Error('ASSISTANT_UNAVAILABLE');
-        if ((await connectApplication(host.credentialsPath)).projectId !== input.projectId) throw new Error('APPLICATION_SCOPE_CHANGED');
-        if (!host.daily || !host.binding().tools.includes('daily_write_apply_reply_watch')) throw new Error('PROACTIVE_UNAVAILABLE');
-        return host.daily.proactive.proposeWatch(input.watch);
-      }
-      case 'mail-draft-proposal': {
-        const input = z.object({projectId: z.string(), provider: z.enum(['google', 'microsoft']), draft: z.unknown()}).strict().parse(request.input);
-        const host = manager.currentHost(); if (!host) throw new Error('ASSISTANT_UNAVAILABLE');
-        if ((await connectApplication(host.credentialsPath)).projectId !== input.projectId) throw new Error('APPLICATION_SCOPE_CHANGED');
-        const prepare = host.mailDrafts?.[input.provider]; if (!prepare) throw new Error('MAIL_DRAFT_UNAVAILABLE');
-        return prepare(input.draft);
-      }
-      case 'calendar-create-proposal': return prepareApplicationCalendarCreation(manager, request.input);
-      case 'agenda': return readApplicationAgenda(manager, request.input, readController.signal);
       case 'authorization': return {url: manager.authorizationUrl() ?? null};
-      case 'automation': return applicationAutomation(manager, request.input);
-      case 'notes': return readNotes(manager, request.input);
-      case 'personal-state': return readPersonalState(manager, request.input);
       case 'management': return manageApplication(manager, request.input);
       case 'shutdown': z.object({confirmed: z.literal(true)}).strict().parse(request.input); return {status: 'stop-requested'};
       case 'shutdown-summary': return manager.shutdownSummary();
@@ -92,6 +69,11 @@ export async function startApplicationCoordinator(directory: string, options: Pa
           case 'checks': {const host = projects.currentHost(); if (!host) throw new Error('CODE_UNAVAILABLE'); return host.checks();}
           default: throw new Error('CODE_ACTION_INVALID');
         }
+      }
+      default: {
+        const method = manager.methods[request.method];
+        if (!method) throw new Error('COORDINATOR_METHOD_UNAVAILABLE');
+        return method(request.input, readController.signal);
       }
     }
   };
@@ -133,13 +115,13 @@ export async function startApplicationCoordinator(directory: string, options: Pa
 }
 
 /** Both launchers use the same discovery and lease-race resolution. Attached clients never own shutdown. */
-export async function acquireApplicationCoordinator(directory: string, options: Parameters<typeof startManagedAssistant>[1]) {
+export async function acquireApplicationCoordinatorHost(directory: string, startManager: ManagedApplicationFactory) {
   const {connectCoordinator} = await import('./coordinator-client.js');
-  let owner: Awaited<ReturnType<typeof startApplicationCoordinator>> | undefined;
+  let owner: Awaited<ReturnType<typeof startApplicationCoordinatorHost>> | undefined;
   let client: Awaited<ReturnType<typeof connectCoordinator>> | undefined;
   try {client = await connectCoordinator(directory);} catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT' && (!(error instanceof Error) || error.message !== 'LOCAL_SERVICE_UNAVAILABLE')) throw error;
-    try {owner = await startApplicationCoordinator(directory, options);} catch (failure) {
+    try {owner = await startApplicationCoordinatorHost(directory, startManager);} catch (failure) {
       if (!(failure instanceof Error) || failure.message !== 'SETUP_ALREADY_RUNNING') throw failure;
       // The owner may still be reading credentials (8s native / 10s custom store).
       // Match discovery's startup budget; a live lease is never permission to take over.

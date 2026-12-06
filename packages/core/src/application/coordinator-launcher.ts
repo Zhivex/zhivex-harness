@@ -1,6 +1,6 @@
 import {createProcessSecretStore} from './credential-process.js';
 import { mkdir, realpath } from 'node:fs/promises';
-import { acquireApplicationCoordinator } from './coordinator.js';
+import { acquireApplicationCoordinator } from './assistant/coordinator/index.js';
 
 /** Node launcher adapter; the core receives secrets through the same injected interface as Electron. */
 export async function launchApplicationCoordinator(directory: string) {

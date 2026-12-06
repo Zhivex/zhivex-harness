@@ -2,7 +2,7 @@ import {test, expect} from 'bun:test';
 import {mkdtemp, rm, readFile, open} from 'node:fs/promises';
 import path from 'node:path';
 import {createMockLanguageModel} from '@zhivex-ai/agents/testing';
-import {acquireApplicationCoordinator} from '../packages/core/src/application/coordinator.js';
+import {acquireApplicationCoordinator} from '../packages/core/src/application/assistant/coordinator/index.js';
 import {connectCoordinator} from '../packages/core/src/application/coordinator-client.js';
 import {connectApplication} from '../packages/core/src/application/client.js';
 import {startAssistantHost} from '../packages/core/src/application/assistant/host.js';

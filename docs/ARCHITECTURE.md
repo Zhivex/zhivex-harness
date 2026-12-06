@@ -46,12 +46,20 @@ binary paths and stable declaration signatures remain unchanged.
 
 Assistant (`src/application/assistant/`) is a product built on the engine and is
 planned to move to its own package. The application coordinator
-(`src/application/coordinator.ts` and its client) is the only core module that
-may load it, through `assistant/managed/setup.ts`. Contracts that both sides need
-(calendar proposal schemas, time-zone helpers, the secret store interface) live
-in `src/application/shared/`, and Assistant re-exports them so its public
-entrypoints are unchanged. The architecture check rejects any other import from
-core into Assistant.
+(`src/application/coordinator.ts`) does not import it. The coordinator owns the
+authenticated control endpoint, leases, Code projects and the built-in methods.
+It receives the hosted product through `ManagedApplicationFactory`
+(`src/application/shared/managed-application.ts`). The product supplies its own
+coordinator methods: agenda, automation, notes, personal state and the calendar,
+mail and reply-watch proposals.
+
+`src/application/assistant/coordinator/` adapts the managed Assistant to that
+contract. It also provides `startApplicationCoordinator` and
+`acquireApplicationCoordinator` with their previous signatures. Only the public
+`./application` entrypoint and the Node coordinator launcher compose it.
+Contracts that both sides need (calendar proposal schemas, time-zone helpers,
+the secret store interface) live in `src/application/shared/`. The architecture
+check rejects any other import from core into Assistant.
 
 ## Client protocol and execution
 

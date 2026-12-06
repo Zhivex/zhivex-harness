@@ -1,7 +1,7 @@
 import {test, expect} from 'bun:test';
 import {mkdtemp, rm} from 'node:fs/promises';
 import {withBoundedSecretReads} from '../packages/core/src/application/assistant/managed/secrets.js';
-import {startApplicationCoordinator} from '../packages/core/src/application/coordinator.js';
+import {startApplicationCoordinator} from '../packages/core/src/application/assistant/coordinator/index.js';
 import {connectCoordinator} from '../packages/core/src/application/coordinator-client.js';
 
 test('credential read deadline neither overlaps calls nor turns a late read into a write', async () => {

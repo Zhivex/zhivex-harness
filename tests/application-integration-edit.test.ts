@@ -5,7 +5,7 @@ import {createMockLanguageModel} from '@zhivex-ai/agents/testing';
 import {startManagedAssistant} from '../packages/core/src/application/assistant/managed/setup.js';
 import {startAssistantHost} from '../packages/core/src/application/assistant/host.js';
 import {connectApplication} from '../packages/core/src/application/client.js';
-import {readPersonalState} from '../packages/core/src/application/personal-state.js';
+import {readPersonalState} from '../packages/core/src/application/assistant/coordinator/personal-state.js';
 
 test('editing an existing agent pauses readers, survives restart, commits tools and preserves identity and sessions', async () => {
  const directory = await mkdtemp('/tmp/zhx-edit-integrations-'); let stored: string | null = null;

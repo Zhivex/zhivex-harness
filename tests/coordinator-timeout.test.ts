@@ -2,7 +2,7 @@ import {test, expect} from 'bun:test';
 import {createServer} from 'node:http';
 import {mkdtemp, writeFile, rm} from 'node:fs/promises';
 import path from 'node:path';
-import {acquireApplicationCoordinator} from '../packages/core/src/application/coordinator.js';
+import {acquireApplicationCoordinator} from '../packages/core/src/application/assistant/coordinator/index.js';
 import {connectCoordinator} from '../packages/core/src/application/coordinator-client.js';
 import {requestLocalServiceDocument} from '../packages/core/src/client/local-transport.js';
 

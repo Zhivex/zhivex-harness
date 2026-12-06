@@ -2,8 +2,7 @@ import type {AssistantSetupState, CodeProjectState, ApplicationCatalogSnapshot, 
 import path from 'node:path';
 import {z} from 'zod';
 import { readHarnessLocalCredentials, requestLocalServiceDocument } from '../client/local-transport.js';
-import type { startManagedAssistant } from './assistant/managed/setup.js';
-export type ManagedApplication = Awaited<ReturnType<typeof startManagedAssistant>>;
+export type { ManagedApplication } from './shared/managed-application.js';
 export interface CoordinatorSnapshot {
   state: AssistantSetupState;
   credentialsPath?: string | undefined;

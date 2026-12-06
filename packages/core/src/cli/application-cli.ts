@@ -1,10 +1,10 @@
 import type {CodeContextSnapshot} from '../application/code/context.js';
 import {z} from 'zod';
-import type {AutomationSnapshot} from '../application/automation.js';
+import type {AutomationSnapshot} from '../application/contracts.js';
 import {validZone} from '../application/shared/time.js';
 import {connectApplication} from '../application/client.js';
-import type {NotesSnapshot} from '../application/notes.js';
-import type {PersonalSnapshot} from '../application/personal-state.js';
+import type {NotesSnapshot} from '../application/contracts.js';
+import type {PersonalSnapshot} from '../application/contracts.js';
 import path from 'node:path';
 import os from 'node:os';
 import { realpath } from 'node:fs/promises';

@@ -1,7 +1,7 @@
 import {test, expect} from 'bun:test';
 import {mkdtemp, mkdir, writeFile, rm} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
-import {startApplicationCoordinator} from '../packages/core/src/application/coordinator.js';
+import {startApplicationCoordinator} from '../packages/core/src/application/assistant/coordinator/index.js';
 import {connectCoordinator} from '../packages/core/src/application/coordinator-client.js';
 import {parseCliArgs} from '../packages/core/src/cli/arguments.js';
 import {parseCliJsonDocument} from '../packages/core/src/client/json-contracts.js';

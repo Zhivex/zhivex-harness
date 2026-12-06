@@ -1,7 +1,7 @@
 import {test, expect} from 'bun:test';
 import {mkdtemp, mkdir, rm} from 'node:fs/promises';
 import {createMockLanguageModel} from '@zhivex-ai/agents/testing';
-import {startApplicationCoordinator} from '../packages/core/src/application/coordinator.js';
+import {startApplicationCoordinator} from '../packages/core/src/application/assistant/coordinator/index.js';
 import {connectCoordinator} from '../packages/core/src/application/coordinator-client.js';
 import {startAssistantHost} from '../packages/core/src/application/assistant/host.js';
 import {openTelegramStore} from '../packages/core/src/application/assistant/telegram/store.js';

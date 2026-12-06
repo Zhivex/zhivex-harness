@@ -1,8 +1,8 @@
-import type {PersonalSnapshot} from './contracts.js';
-export type {PersonalSnapshot} from './contracts.js';
+import type {PersonalSnapshot} from '../../contracts.js';
+export type {PersonalSnapshot} from '../../contracts.js';
 import {z} from 'zod';
-import type {ManagedApplication} from './coordinator-client.js';
-import {connectApplication} from './client.js';
+import type {AssistantApplication as ManagedApplication} from './methods.js';
+import {connectApplication} from '../../client.js';
 const taskSchema = z.object({id: z.string(), title: z.string(), due_date: z.string().nullable(), status: z.string(), created_at: z.number()});
 const reminderSchema = z.object({id: z.string(), text: z.string(), due_at: z.number(), time_zone: z.string(), channel: z.string(), status: z.string()});
 /** Read projection only. Mutations continue through the runtime's reviewed tools. */

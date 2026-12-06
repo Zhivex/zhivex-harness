@@ -1,6 +1,6 @@
 import {test, expect} from 'bun:test';
 import {mkdtemp, rm} from 'node:fs/promises';
-import {startApplicationCoordinator} from '../packages/core/src/application/coordinator.js';
+import {startApplicationCoordinator} from '../packages/core/src/application/assistant/coordinator/index.js';
 import {connectCoordinator} from '../packages/core/src/application/coordinator-client.js';
 
 test('Calendar OAuth authorization is discovered through coordinator, rejects wrong state and clears after cancel or completion', async () => {

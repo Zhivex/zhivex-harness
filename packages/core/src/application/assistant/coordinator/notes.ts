@@ -1,8 +1,8 @@
-import type {NotesSnapshot} from './contracts.js';
-export type {NotesSnapshot} from './contracts.js';
+import type {NotesSnapshot} from '../../contracts.js';
+export type {NotesSnapshot} from '../../contracts.js';
 import {z} from 'zod';
-import type {ManagedApplication} from './coordinator-client.js';
-import {connectApplication} from './client.js';
+import type {AssistantApplication as ManagedApplication} from './methods.js';
+import {connectApplication} from '../../client.js';
 const summary = z.object({id: z.string().uuid(), title: z.string(), created_at: z.number()});
 const note = summary.extend({body: z.string()});
 /** Reads only: writing and deleting notes require the runtime's reviewed tools. */
