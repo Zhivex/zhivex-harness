@@ -1,7 +1,7 @@
 import {execFileSync} from 'node:child_process';
 import { expect, test } from "bun:test";
 import path from "node:path";
-import { architectureViolations, checkArchitecture, sourceDependencies, engineBoundaryViolations } from "../scripts/check-architecture.js";
+import { architectureViolations, checkArchitecture, sourceDependencies, engineBoundaryViolations, LOWER_LAYERS } from "../scripts/check-architecture.js";
 
 test("source boundaries hold across runtime and Desktop", async () => {
   expect(await checkArchitecture(path.resolve(import.meta.dir, ".."))).toEqual([]);
@@ -55,9 +55,22 @@ test("public model catalog bundles for browsers without provider transport or No
 
 test("implementation modules cannot depend back on their composition roots", () => {
   expect(architectureViolations("src/cli/console.ts", 'import { main } from "../cli.js";')).toHaveLength(1);
-  expect(architectureViolations("src/tools/workspace.ts", 'import { createHarness } from "../runtime/harness.js";')).toHaveLength(1);
+  expect(architectureViolations("src/tools/workspace.ts", 'import { createHarness } from "../runtime/harness.js";').some(v => v.includes("composition root"))).toBe(true);
   expect(architectureViolations("src/runtime/config.ts", 'import { modelSelectionSchema } from "../../desktop/src/model-selection.js";')).toHaveLength(1);
   expect(sourceDependencies('export type { CliSession } from "./sessions.js";')).toEqual([{ target: "./sessions.js", typeOnly: true }]);
+});
+
+test("kernel is the lowest layer and lower layers cannot reach into runtime", () => {
+  expect(architectureViolations("src/kernel/errors.ts", 'import { providerDiagnostic } from "./provider-diagnostics.js";')).toEqual([]);
+  expect(architectureViolations("src/kernel/errors.ts", 'import type { HarnessConfig } from "../runtime/config.js";')).toHaveLength(1);
+  expect(architectureViolations("src/kernel/errors.ts", 'import { Workspace } from "../workspace/workspace.js";')).toHaveLength(1);
+  expect(architectureViolations("src/kernel/errors.ts", 'import { z } from "zod";')).toEqual([]);
+  for (const layer of LOWER_LAYERS) {
+    expect(architectureViolations(`src/${layer}/example.ts`, 'import { HarnessConfigError } from "../kernel/errors.js";')).toEqual([]);
+    expect(architectureViolations(`src/${layer}/example.ts`, 'import type { HarnessConfig } from "../runtime/config.js";')).toHaveLength(1);
+  }
+  expect(architectureViolations("src/kernel/records/example.ts", 'import { HarnessConfigError } from "../errors.js";')).toEqual([]);
+  expect(architectureViolations("src/runtime/harness.ts", 'import { Workspace } from "../workspace/workspace.js";')).toEqual([]);
 });
 
 test("source root is reserved for entrypoints and package metadata", () => {

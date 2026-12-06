@@ -19,7 +19,7 @@ import { validateStateDirectory } from "../persistence/state-directory.js";
 import { runHarnessReviewGroup } from "../runtime/orchestration.js";
 import { createHarnessRouteModels } from "../providers/routing.js";
 import { CLI_JSON_SCHEMA_VERSION } from "./cli-stream.js";
-import { HarnessStateConflictError, harnessErrorDocument } from "../runtime/errors.js";
+import { HarnessStateConflictError, harnessErrorDocument } from "../kernel/errors.js";
 import { CliUsageError, type CliOptions } from "./arguments.js";
 import { createConfiguredHarness } from "./configured-harness.js";
 import {

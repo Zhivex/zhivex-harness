@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { wrapLanguageModel, type LanguageModel, type ModelGenerateInput, type ModelMessage, type ToolCall } from "@zhivex-ai/core";
 import { delegationResultContractSchema, type DelegationResultContract } from "./delegation-result.js";
-import { HarnessConfigError } from "./errors.js";
+import { HarnessConfigError } from "../kernel/errors.js";
 
 /** Trusted application input, never constructed from a model tool call. */
 export interface HarnessDelegationContract {

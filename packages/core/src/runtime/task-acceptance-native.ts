@@ -2,9 +2,9 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash } from 'node:crypto';
 import type { ToolSet } from '@zhivex-ai/core';
 import type { Workspace } from '../workspace/workspace.js';
-import type { TaskAcceptanceLedger } from './task-acceptance-record.js';
-import { confirmTaskAcceptanceImport, taskAcceptanceChecks, withTaskAcceptanceDelivery } from './task-acceptance-delivery.js';
-import type { TaskCheckBinding } from './task-acceptance-checks.js';
+import type { TaskAcceptanceLedger } from '../kernel/records/task-acceptance-record.js';
+import { confirmTaskAcceptanceImport, taskAcceptanceChecks, withTaskAcceptanceDelivery } from '../kernel/records/task-acceptance-delivery.js';
+import type { TaskCheckBinding } from '../kernel/records/task-acceptance-checks.js';
 
 const scopes = new AsyncLocalStorage<{ workspace: Workspace; ledger: TaskAcceptanceLedger; runId: string }>();
 const readTools = new Set(['list_files', 'read_file', 'read_files', 'read_dependency', 'search_files', 'search_many',

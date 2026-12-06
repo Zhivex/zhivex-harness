@@ -1,5 +1,5 @@
 import type { HarnessTaskProjection } from './task-projection.js';
-import type { HarnessErrorDocument, ProviderStreamDiagnostic } from "../runtime/errors.js";
+import type { HarnessErrorDocument, ProviderStreamDiagnostic } from "../kernel/errors.js";
 import type { HarnessPolicyDecisionEvent } from "../runtime/policy-decisions.js";
 import type { HarnessPolicyInspection } from "../runtime/policy-inspection.js";
 import { type ApprovalDecisionView } from "../approvals/approval-history.js";

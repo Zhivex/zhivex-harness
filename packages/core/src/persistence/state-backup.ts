@@ -9,8 +9,8 @@ import { z } from "zod";
 import { normalizeAgentRunState, type AgentRunState } from "@zhivex-ai/agents";
 import { createSqliteAgentRunStore } from "@zhivex-ai/agents/ops";
 
-import type { HarnessConfig } from "../runtime/config.js";
-import { HarnessStateConflictError, HarnessWorkspaceError } from "../runtime/errors.js";
+import type { HarnessConfig } from "../kernel/config-types.js";
+import { HarnessStateConflictError, HarnessWorkspaceError } from "../kernel/errors.js";
 import { HARNESS_OPERATIONS_SCHEMA_VERSION, HARNESS_SQLITE_FILE, openHarnessPersistence, sqliteAdapter } from "./operations.js";
 import { HARNESS_SESSION_SCHEMA_VERSION, openCliSessionStore } from "./sessions.js";
 import { SqliteDatabase } from "./sqlite-database.js";
@@ -19,8 +19,8 @@ import type { SqliteAccessLease } from "./sqlite-access.js";
 import { validateStateDirectory } from "./state-directory.js";
 import { validateRecordedWorkspace } from "./recorded-workspace.js";
 import { sdkCanonicalKey, sdkLegacyKey, sdkRunKeyMatches } from "./sdk-store-identity.js";
-import { assertTaskBudgetBackupLinks } from '../runtime/task-budget.js';
-import { BUDGET_LEDGER_NAMESPACE, BUDGET_OWNER_NAMESPACE_KEY, budgetLedgerNamespace } from "../runtime/budget-ledger-scope.js";
+import { assertTaskBudgetBackupLinks } from '../kernel/records/task-budget-record.js';
+import { BUDGET_LEDGER_NAMESPACE, BUDGET_OWNER_NAMESPACE_KEY, budgetLedgerNamespace } from "../kernel/budget-ledger-scope.js";
 
 export const HARNESS_STATE_BACKUP_SCHEMA_VERSION = 1 as const;
 export const HARNESS_STATE_BACKUP_MAX_BYTES = 64 * 1024 * 1024;

@@ -1,5 +1,5 @@
 import { EnvironmentPatchDriftError } from "./patch-diagnostics.js";
-import { assertTaskAcceptanceImport, taskAcceptanceChecks, confirmTaskAcceptanceImport } from '../runtime/task-acceptance-delivery.js';
+import { assertTaskAcceptanceImport, taskAcceptanceChecks, confirmTaskAcceptanceImport } from '../kernel/records/task-acceptance-delivery.js';
 import { acceptanceSnapshotDigest } from './acceptance-snapshot.js';
 import { observeOciPhase } from "./oci-observability.js";
 import { withWorkspaceMutation } from "../workspace/workspace-mutation-lock.js";
@@ -38,7 +38,7 @@ import {
   type HarnessConfig,
   type HarnessExecutionConfig,
   type HarnessOciRuntime
-} from "../runtime/config.js";
+} from "../kernel/config-types.js";
 import {
   MAX_EDIT_CHANGES,
   MAX_EDIT_PROPOSAL_BYTES,
@@ -47,7 +47,7 @@ import {
   type MutationAuditEntry
 } from "../workspace/edit-contracts.js";
 import { FileSizeLimitError, readRegularFileNoFollow, statRegularFileNoFollow } from "../workspace/file-security.js";
-import { HarnessError, HarnessExecutionError } from "../runtime/errors.js";
+import { HarnessError, HarnessExecutionError } from "../kernel/errors.js";
 import { resolvePackageCheckCommand } from "./package-manager.js";
 import { Workspace, type CommandResult } from "../workspace/workspace.js";
 

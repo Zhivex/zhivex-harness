@@ -1,5 +1,5 @@
 import { CONTINUITY_PROVIDER_ATTEMPTS, continuityPhaseShouldRetry, createContinuityEvidence, continuityGateOutcome, continuityRetrySummaryLines, runContinuityProviderWithRetry, selectContinuityProviders } from './live-continuity-contract.js';
-import { transientBackoffMs } from '../packages/core/src/runtime/provider-transient.js';
+import { transientBackoffMs } from '../packages/core/src/kernel/provider-transient.js';
 /** Opt-in live conversation continuity across process restarts; no repository mutation. */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";

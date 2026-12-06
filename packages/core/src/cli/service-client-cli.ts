@@ -15,7 +15,7 @@ import { connectApplication } from "../application/client.js";
 import type { HarnessClientCommand, HarnessClientData, HarnessClientRun, HarnessClientSession } from "../client/protocol.js";
 import { cliRunResultDocumentSchema } from "../client/json-contracts.js";
 import { serializeStreamResult } from "./cli-stream.js";
-import { HarnessConfigError, HarnessStateConflictError } from "../runtime/errors.js";
+import { HarnessConfigError, HarnessStateConflictError } from "../kernel/errors.js";
 import { sanitizeTerminalText } from "./terminal/terminal-ui.js";
 import { ConsoleInput } from "./console/console-input.js";
 

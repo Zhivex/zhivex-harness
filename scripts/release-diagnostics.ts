@@ -4,14 +4,14 @@ import path from "node:path";
 
 import { z } from "zod";
 import { errorDetailsSchema, sanitizedErrorDetails } from "../packages/core/src/runtime/error-diagnostics.js";
-import { classifyProviderFailure } from "../packages/core/src/runtime/provider-transient.js";
+import { classifyProviderFailure } from "../packages/core/src/kernel/provider-transient.js";
 import { attachRoutingDiagnostic, routingDiagnosticFor, routingDiagnosticSchema, type RoutingDiagnostic } from "./live-routing-diagnostics.js";
 
 import {
   HARNESS_ERROR_CODES,
   HarnessError,
   normalizeHarnessError
-} from "../packages/core/src/runtime/errors.js";
+} from "../packages/core/src/kernel/errors.js";
 import {
   TIME_TO_SAFE_FIX_CARRIERS,
   TIME_TO_SAFE_FIX_DIAGNOSTIC_CODES,

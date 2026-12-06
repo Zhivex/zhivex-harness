@@ -29,10 +29,9 @@ import { createGemini } from "@zhivex-ai/gemini";
 import { createOpenAI } from "@zhivex-ai/openai";
 import { createQwen, type QwenRegion } from "@zhivex-ai/qwen";
 
-export const PROVIDERS = ["meta", "qwen", "openai", "gemini", "anthropic", "vertex", "bedrock", "azure-openai"] as const;
-
-export type BuiltInHarnessProvider = (typeof PROVIDERS)[number];
-export type HarnessProvider = BuiltInHarnessProvider | (string & {});
+import { PROVIDERS, type BuiltInHarnessProvider, type HarnessProvider } from "../kernel/config-types.js";
+export { PROVIDERS };
+export type { BuiltInHarnessProvider, HarnessProvider };
 export type ProviderCapability = "streaming" | "tool-calling" | "approval-resume";
 export type ProviderSupport = "certified" | "provisional";
 

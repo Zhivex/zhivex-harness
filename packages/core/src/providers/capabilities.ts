@@ -1,6 +1,6 @@
 import type { LanguageModel } from "@zhivex-ai/agents";
 
-import type { HarnessRequiredCapability } from "../runtime/config.js";
+import type { HarnessRequiredCapability } from "../kernel/config-types.js";
 
 export interface HarnessModelCapabilityReport {
   provider: string;

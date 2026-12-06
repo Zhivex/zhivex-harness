@@ -11,7 +11,7 @@ import { realpath } from 'node:fs/promises';
 import { connectCoordinator } from '../application/coordinator-client.js';
 import { ensureApplicationCoordinator } from '../application/coordinator-discovery.js';
 import type { CliOptions } from './arguments.js';
-import { HarnessConfigError } from '../runtime/errors.js';
+import { HarnessConfigError } from '../kernel/errors.js';
 import { sanitizeTerminalText } from './terminal/terminal-ui.js';
 
 export async function useApplicationCli(options: CliOptions): Promise<string | undefined> {

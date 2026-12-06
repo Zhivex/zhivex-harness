@@ -2,7 +2,7 @@ import { createRedactionPolicy, type ToolExecutionContext } from "@zhivex-ai/age
 import { z } from "zod";
 import { editProposalInputSchema, type EditChange } from "../workspace/edit-contracts.js";
 import { Workspace } from "../workspace/workspace.js";
-import { HarnessExecutionError } from "../runtime/errors.js";
+import { HarnessExecutionError } from "../kernel/errors.js";
 
 export const APPROVAL_VERSION = "2026-08-17-v5";
 

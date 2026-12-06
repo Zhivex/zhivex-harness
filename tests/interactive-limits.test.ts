@@ -6,7 +6,7 @@ import { resolveHarnessConfig } from "../packages/core/src/runtime/config.js";
 import { consoleBudgetOptions, restoreConsoleOptions } from "../packages/core/src/cli/console/console-budget.js";
 import { createHarnessResumeMetadata, readHarnessResumeConfig } from "../packages/core/src/cli/resume-metadata.js";
 import { effectiveRuntimeBudget, runtimeManifest } from "../packages/core/src/runtime/runtime-policy.js";
-import { inspectRuntimeManifest } from "../packages/core/src/runtime/runtime-diagnostics.js";
+import { inspectRuntimeManifest } from "../packages/core/src/kernel/runtime-diagnostics.js";
 import { createHarness, runHarness } from "../packages/core/src/runtime/harness.js";
 import { cliRunEventDocumentSchema } from "../packages/core/src/client/json-contracts.js";
 import { parseCliArgs } from "../packages/core/src/cli/arguments.js";

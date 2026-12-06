@@ -1,4 +1,4 @@
-import { providerStreamDiagnostic } from "../runtime/errors.js";
+import { providerStreamDiagnostic } from "../kernel/errors.js";
 import type { AgentStreamEvent } from "@zhivex-ai/agents";
 
 export const CLI_JSON_SCHEMA_VERSION = 1 as const;

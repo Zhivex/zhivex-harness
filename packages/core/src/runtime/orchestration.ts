@@ -27,7 +27,7 @@ import type {
   HarnessConfig,
   HarnessSubagentProfile
 } from "./config.js";
-import { HarnessConfigError } from "./errors.js";
+import { HarnessConfigError } from "../kernel/errors.js";
 
 export interface HarnessSubagentProfileDescriptor {
   id: HarnessSubagentProfile;

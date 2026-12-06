@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { compileTaskAcceptanceContract, type TaskAcceptanceContract } from '../../runtime/task-acceptance.js';
+import { compileTaskAcceptanceContract, type TaskAcceptanceContract } from '../../kernel/records/task-acceptance.js';
 import { reviseHarnessTaskAcceptance } from '../../runtime/task-acceptance-host.js';
 import type { ZhivexHarness } from '../../runtime/harness.js';
 import { formatUsageLedger, initializeHarnessTaskBudget, inspectHarnessTaskBudget, inspectHarnessTaskContinuity, inspectTaskBudgetSummary, nativeTaskSnapshot, resolvePackageCheckCommand, TASK_ACCEPTANCE_EVIDENCE_KEY, TASK_BUDGET_KEY } from '../../compat/code-support.js';

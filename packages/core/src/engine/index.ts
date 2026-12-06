@@ -262,13 +262,13 @@ export {
   HarnessWorkspaceError,
   harnessErrorDocument,
   normalizeHarnessError
-} from "../runtime/errors.js";
+} from "../kernel/errors.js";
 export type {
   HarnessErrorCategory,
   HarnessErrorCode,
   HarnessErrorDocument,
   HarnessErrorOptions
-} from "../runtime/errors.js";
+} from "../kernel/errors.js";
 
 export {
   CHANGE_ENVELOPE_DIGEST_ALGORITHM,
@@ -362,8 +362,10 @@ export {
 export {
   HARNESS_OPERATIONS_SCHEMA_VERSION,
   HARNESS_SQLITE_FILE,
-  TERMINAL_RUN_STATUSES,
-  cancelHarnessRun,
+  TERMINAL_RUN_STATUSES
+} from "../persistence/operations.js";
+export { cancelHarnessRun } from "../runtime/run-cancellation.js";
+export {
   cleanupHarnessRuns,
   inspectHarnessRun,
   listHarnessRuns,
@@ -500,10 +502,10 @@ export { inspectHarnessPolicy } from "../runtime/policy-inspection.js";
 export type { HarnessPolicyInspection } from "../runtime/policy-inspection.js";
 
 /** Experimental application-owned task acceptance; enforcement is a separate layer. */
-export { taskAcceptanceContractSchema, compileTaskAcceptanceContract } from '../runtime/task-acceptance.js';
-export type { TaskAcceptanceContract } from '../runtime/task-acceptance.js';
+export { taskAcceptanceContractSchema, compileTaskAcceptanceContract } from '../kernel/records/task-acceptance.js';
+export type { TaskAcceptanceContract } from '../kernel/records/task-acceptance.js';
 export { inspectHarnessTaskAcceptance, reviseHarnessTaskAcceptance } from '../runtime/task-acceptance-host.js';
-export type { TaskAcceptanceLedger } from '../runtime/task-acceptance-record.js';
+export type { TaskAcceptanceLedger } from '../kernel/records/task-acceptance-record.js';
 
 /** Experimental bounded portable governance projection. */
 export { exportHarnessGovernanceReport, harnessGovernanceReportSchema, renderHarnessGovernanceMarkdown } from '../persistence/governance-report.js';

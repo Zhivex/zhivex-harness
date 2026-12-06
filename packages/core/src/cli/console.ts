@@ -40,7 +40,7 @@ import { HARNESS_VERSION } from "../version.js";
 import { parseHarnessModelRoute, resolveHarnessModelRoutes, serializeHarnessModelRoutes, type HarnessModelRoute } from "../providers/routing.js";
 import { type CliSession } from "../persistence/sessions.js";
 import { terminalSupportsColor } from "./terminal/terminal-ui.js";
-import { HarnessStateConflictError } from "../runtime/errors.js";
+import { HarnessStateConflictError } from "../kernel/errors.js";
 import { type CliOptions } from "./arguments.js";
 import { openSessionStoreForConfig, sessionStatus } from "./session-management.js";
 import { resolvedRouting, withTemporaryHarnessProfiles } from "./routing.js";

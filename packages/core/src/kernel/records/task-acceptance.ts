@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { workspaceFilePathSchema } from '../workspace/edit-contracts.js';
+import { workspaceFilePathSchema } from '../workspace-paths.js';
 
 const identifier = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$/);
 const text = (maximum: number) => z.string().min(1).max(maximum).refine(value => value.trim().length > 0 && !/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(value), 'Text must be nonblank and contain no control characters.');

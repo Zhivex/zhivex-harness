@@ -1,12 +1,12 @@
 import { expect, test } from "bun:test";
-import { normalizeHarnessError } from "../packages/core/src/runtime/errors.js";
+import { normalizeHarnessError } from "../packages/core/src/kernel/errors.js";
 import { sanitizedErrorDetails } from "../packages/core/src/runtime/error-diagnostics.js";
 import { sanitizeOperationalError } from "../scripts/release-diagnostics.js";
 import {
   isEmptyModelTurn,
   transientBackoffMs,
   type ProviderStatusCategory
-} from "../packages/core/src/runtime/provider-transient.js";
+} from "../packages/core/src/kernel/provider-transient.js";
 
 const secret = "projects/secret-project/serviceAccounts/private@example.com token=secret-token";
 

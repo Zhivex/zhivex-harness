@@ -8,7 +8,7 @@ import {
   HarnessError,
   type HarnessErrorCategory,
   type HarnessErrorCode
-} from "./errors.js";
+} from "../kernel/errors.js";
 
 export const TIME_TO_SAFE_FIX_SCHEMA_VERSION = 1 as const;
 

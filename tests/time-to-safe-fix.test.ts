@@ -10,7 +10,7 @@ import {
   HarnessExecutionError,
   HarnessProviderError,
   HarnessStateConflictError
-} from "../packages/core/src/runtime/errors.js";
+} from "../packages/core/src/kernel/errors.js";
 import {
   classifyTimeToSafeFixFailure,
   createTimeToSafeFixCases,

@@ -4,7 +4,8 @@ import { REPAIR_PROGRESS_KEY, type createRepairProgress } from "./repair-progres
 import { REPAIR_CONTROLLER_KEY, type createRepairController } from "./repair-controller.js";
 import { ASSISTANT_RESPONSE_KEY, captureAssistantResponses } from "../context/task-memory.js";
 
-export const RUNTIME_DIAGNOSTICS_KEY = "zhivexRuntimeDiagnostics";
+import { RUNTIME_DIAGNOSTICS_KEY } from "../kernel/runtime-diagnostics.js";
+export { RUNTIME_DIAGNOSTICS_KEY };
 /** Capture generated text on the SDK's terminal write, before clients compact it.
  * Only context changes: revision ownership and all authorization metadata stay intact. */
 export const assistantResponseCheckpointStore = (store: AgentRunStore, runId: string) => new Proxy(store, {

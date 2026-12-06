@@ -11,7 +11,7 @@ import { createHarness, runHarness } from "../packages/core/src/runtime/harness.
 import { createModelBudget, workBudgetReached } from "../packages/core/src/runtime/model-budget.js";
 import { createRepairProgress } from "../packages/core/src/runtime/repair-progress.js";
 import { childRuntimeSafety, effectiveRuntimeBudget } from "../packages/core/src/runtime/runtime-policy.js";
-import { inspectRuntimeManifest } from "../packages/core/src/runtime/runtime-diagnostics.js";
+import { inspectRuntimeManifest } from "../packages/core/src/kernel/runtime-diagnostics.js";
 import { runtimeManifest } from "../packages/core/src/runtime/runtime-policy.js";
 import { inspectHarnessRun } from "../packages/core/src/persistence/operations.js";
 import { createEditProposal } from "../packages/core/src/workspace/edit-contracts.js";

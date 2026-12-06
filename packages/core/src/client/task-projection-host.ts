@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { createRedactionPolicy } from '@zhivex-ai/agents';
 import type { ZhivexHarness } from '../runtime/harness.js';
-import { readTaskAcceptanceLedger } from '../runtime/task-acceptance-record.js';
+import { readTaskAcceptanceLedger } from '../kernel/records/task-acceptance-record.js';
 import { inspectTaskBudgetSummary, TASK_BUDGET_KEY, TaskBudget } from '../runtime/task-budget.js';
 import { readTaskContinuityEvidence } from '../runtime/task-continuity.js';
 import { harnessTaskProjectionSchema, type HarnessTaskProjection, type HarnessTaskProjectionScope } from './task-projection.js';

@@ -2,7 +2,7 @@ import { assertNoApplicationMigration } from "./migration-guard.js";
 import { lstat } from "node:fs/promises";
 import path from "node:path";
 
-import { HarnessWorkspaceError } from "../runtime/errors.js";
+import { HarnessWorkspaceError } from "../kernel/errors.js";
 
 const SENSITIVE_STATE_SEGMENTS = new Set([".git", ".env", ".npmrc", "dist", "node_modules", "src"]);
 

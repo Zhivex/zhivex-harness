@@ -268,13 +268,13 @@ export {
   HarnessWorkspaceError,
   harnessErrorDocument,
   normalizeHarnessError
-} from "./runtime/errors.js";
+} from "./kernel/errors.js";
 export type {
   HarnessErrorCategory,
   HarnessErrorCode,
   HarnessErrorDocument,
   HarnessErrorOptions
-} from "./runtime/errors.js";
+} from "./kernel/errors.js";
 
 export {
   CHANGE_ENVELOPE_DIGEST_ALGORITHM,
@@ -368,8 +368,10 @@ export {
 export {
   HARNESS_OPERATIONS_SCHEMA_VERSION,
   HARNESS_SQLITE_FILE,
-  TERMINAL_RUN_STATUSES,
-  cancelHarnessRun,
+  TERMINAL_RUN_STATUSES
+} from "./persistence/operations.js";
+export { cancelHarnessRun } from "./runtime/run-cancellation.js";
+export {
   cleanupHarnessRuns,
   inspectHarnessRun,
   listHarnessRuns,

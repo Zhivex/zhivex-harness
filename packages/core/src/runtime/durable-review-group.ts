@@ -5,7 +5,7 @@ import { runAgentGroup, type AgentRunState, type AgentRunOutput, type AgentDefin
 import type { AgentRunStore } from "@zhivex-ai/agents/ops";
 import type { UsageLedger } from "./usage-ledger.js";
 import type { HarnessConfig, HarnessSubagentProfile } from "./config.js";
-import { HarnessConfigError, HarnessStateConflictError } from "./errors.js";
+import { HarnessConfigError, HarnessStateConflictError } from "../kernel/errors.js";
 
 const KEY = "harnessReviewGroupV1";
 const recordSchema = z.strictObject({

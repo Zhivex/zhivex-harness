@@ -2,10 +2,10 @@ import { createHash } from 'node:crypto';
 import type { AgentRunState, AgentToolCallJournalEntry } from '@zhivex-ai/core';
 import type { ZhivexHarness } from './harness.js';
 import { inspectHarnessTaskBudget } from './task-budget-host.js';
-import { readTaskAcceptanceLedger, TASK_ACCEPTANCE_EVIDENCE_KEY } from './task-acceptance-record.js';
-import { createTaskAcceptanceChecks } from './task-acceptance-checks.js';
+import { readTaskAcceptanceLedger, TASK_ACCEPTANCE_EVIDENCE_KEY } from '../kernel/records/task-acceptance-record.js';
+import { createTaskAcceptanceChecks } from '../kernel/records/task-acceptance-checks.js';
 import { nativeTaskSnapshot } from './task-acceptance-native.js';
-import { compileTaskAcceptanceContract } from './task-acceptance.js';
+import { compileTaskAcceptanceContract } from '../kernel/records/task-acceptance.js';
 import { taskSources, assistantResponses } from '../context/task-memory.js';
 import { approvalDecisionViews, APPROVAL_HISTORY_KEY } from '../approvals/approval-history.js';
 

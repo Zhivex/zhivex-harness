@@ -2,7 +2,7 @@ import { test, expect } from 'bun:test';
 import { mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { createMockLanguageModel } from '@zhivex-ai/agents/testing';
-import { readTaskAcceptanceLedger } from '../packages/core/src/runtime/task-acceptance-record.js';
+import { readTaskAcceptanceLedger } from '../packages/core/src/kernel/records/task-acceptance-record.js';
 import { openHarnessTaskBudget, inspectHarnessTaskBudget } from '../packages/core/src/runtime/task-budget-host.js';
 import { createHarness } from '../packages/core/src/runtime/harness.js';
 import { createHarnessClientAdapter } from '../packages/core/src/client/adapter.js';

@@ -6,7 +6,7 @@ import { initializeHarnessTaskBudget, inspectHarnessTaskBudget, persistHarnessTa
 import { createHarnessStateBackup, importHarnessStateBackup } from '../packages/core/src/persistence/state-backup.js';
 import { TASK_BUDGET_KEY } from '../packages/core/src/runtime/task-budget.js';
 import { USAGE_LEDGER_KEY } from '../packages/core/src/runtime/usage-ledger.js';
-import type { TaskAcceptanceContract } from '../packages/core/src/runtime/task-acceptance.js';
+import type { TaskAcceptanceContract } from '../packages/core/src/kernel/records/task-acceptance.js';
 import { SqliteDatabase } from '../packages/core/src/persistence/sqlite-database.js';
 import { createTextMessage } from '@zhivex-ai/core';
 

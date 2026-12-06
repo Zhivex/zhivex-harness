@@ -1,4 +1,4 @@
-import { HarnessWorkspaceError } from "../runtime/errors.js";
+import { HarnessWorkspaceError } from "../kernel/errors.js";
 
 export interface ControlHit {
   line: number;

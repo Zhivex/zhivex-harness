@@ -23,13 +23,13 @@ export const inspectCodeStateDatabase = (databasePath: string) => {
 export { modelReasoningEfforts, reasoningEffortSchema } from "../providers/reasoning.js";
 export type { HarnessReasoningEffort } from "../providers/reasoning.js";
 export { DEFAULT_HARNESS_MAX_STEPS } from "../runtime/config.js";
-export { inspectRuntimeDiagnostics } from "../runtime/runtime-diagnostics.js";
+export { inspectRuntimeDiagnostics } from "../kernel/runtime-diagnostics.js";
 export { harnessToolExecution } from "../runtime/tool-execution.js";
 export { USAGE_LEDGER_KEY, formatUsageLedger, inspectUsageLedger, usagePricingSchema } from "../runtime/usage-ledger.js";
 export { FileChangedWhileReadingError, FileSizeLimitError, UnsafeFileTypeError, readRegularFileNoFollow } from "../workspace/file-security.js";
 export { resolvePackageCheckCommand } from "../execution/package-manager.js";
 export { nativeTaskSnapshot } from "../runtime/task-acceptance-native.js";
-export { TASK_ACCEPTANCE_EVIDENCE_KEY } from "../runtime/task-acceptance-record.js";
+export { TASK_ACCEPTANCE_EVIDENCE_KEY } from "../kernel/records/task-acceptance-record.js";
 export { checkEvidence } from "../client/check-evidence.js";
 export { initializeHarnessTaskBudget, inspectHarnessTaskBudget, requestHarnessTaskCancellation, persistHarnessTaskDraft, readHarnessTaskDraft } from "../runtime/task-budget-host.js";
 export { TASK_BUDGET_KEY, inspectTaskBudgetSummary } from "../runtime/task-budget.js";

@@ -1,7 +1,7 @@
 import { createAgentBudgetCoordinator, wrapLanguageModel, serializeJsonValue, fingerprintAgentHarness, type AgentTokenReservation, type LanguageModel } from "@zhivex-ai/core";
 import { Agent, type AgentRunInput, type AgentDefinition } from "@zhivex-ai/agents";
 import type { ZhivexHarness } from "./harness.js";
-import { HarnessConfigError } from "./errors.js";
+import { HarnessConfigError } from "../kernel/errors.js";
 import { estimateRequestTokens } from "./model-budget.js";
 
 export interface HarnessSharedBudgetOptions {

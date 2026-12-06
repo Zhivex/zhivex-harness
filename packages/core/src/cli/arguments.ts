@@ -9,7 +9,7 @@ import {
   type HarnessSubagentProfile
 } from "../runtime/config.js";
 import { parseHarnessModelRoute } from "../providers/routing.js";
-import { HarnessError } from "../runtime/errors.js";
+import { HarnessError } from "../kernel/errors.js";
 import { CLI_OPTION_DEFINITIONS, validateCliCommandOptions, type CliCommandOptionContractKey } from "./cli-options.js";
 import { validateCliProfileName } from "./cli-profiles.js";
 

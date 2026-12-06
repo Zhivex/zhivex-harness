@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 
 import { z } from "zod";
+import { workspaceFilePathSchema } from "../kernel/workspace-paths.js";
+export { workspaceFilePathSchema };
 
 export const EDIT_CONTRACT_SCHEMA_VERSION = 1 as const;
 export const EDIT_DIGEST_ALGORITHM = "sha256" as const;
@@ -21,16 +23,6 @@ export type FileDigest = z.infer<typeof fileDigestSchema>;
 const expectedEditDigestSchema = fileDigestSchema.nullable().describe(
   "Required. Use the inspected sha256 digest for an existing file, or explicit JSON null for a create-only target. Never omit this field."
 );
-
-export const workspaceFilePathSchema = z.string()
-  .min(1)
-  .max(1024)
-  .refine((value) => !value.includes("\0"), "Path cannot contain a NUL byte.")
-  .refine((value) => !path.isAbsolute(value) && !/^[A-Za-z]:[\\/]/.test(value), "Path must be relative.")
-  .refine((value) => {
-    const segments = value.split(/[\\/]+/);
-    return segments.every((segment) => segment !== "" && segment !== "." && segment !== "..");
-  }, "Path must be normalized and cannot contain empty, dot, or parent segments.");
 
 export const editChangeSchema = z.strictObject({
   path: workspaceFilePathSchema,

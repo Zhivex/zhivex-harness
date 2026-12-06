@@ -1,7 +1,7 @@
 import { constants } from "node:fs";
 import { lstat, open } from "node:fs/promises";
 import path from "node:path";
-import { HarnessWorkspaceError } from "../runtime/errors.js";
+import { HarnessWorkspaceError } from "../kernel/errors.js";
 
 const exclusion = "# Local Harness state; never commit sessions, runs, or database journals.\n*\n";
 

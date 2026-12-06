@@ -2,7 +2,7 @@ import {createHash} from "node:crypto";
 import {constants} from "node:fs";
 import {chmod, lstat, mkdir, mkdtemp, open, realpath, rm} from "node:fs/promises";
 import path from "node:path";
-import type {HarnessConfig} from "../runtime/config.js";
+import type {HarnessConfig} from "../kernel/config-types.js";
 import {readRegularFileNoFollow, statRegularFileNoFollow} from "../workspace/file-security.js";
 import {HARNESS_SQLITE_FILE} from "./operations.js";
 import {createHarnessStateBackup, createArchivedHarnessStateBackup} from "./state-backup.js";

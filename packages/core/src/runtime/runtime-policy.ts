@@ -4,14 +4,8 @@ import { createBudgetGuard, createProductionSafetyPolicy } from "@zhivex-ai/agen
 import { estimateRequestTokens } from "./model-budget.js";
 import type { HarnessConfig } from "./config.js";
 import { harnessToolExecution } from "./tool-execution.js";
-
-/** Project stored settings into the active SDK policy without inactive ceilings. */
-export const effectiveRuntimeBudget = (budget: HarnessConfig["budget"]) => {
-  const { unlimitedTokens, unlimitedSteps, unlimitedToolCalls, maxSteps, maxToolCalls,
-    maxInputTokens, maxOutputTokens, maxTotalTokens, ...technicalBudget } = budget;
-  return { ...technicalBudget, ...(unlimitedSteps ? {} : { maxSteps }), ...(unlimitedToolCalls ? {} : { maxToolCalls }),
-    ...(unlimitedTokens ? {} : { maxInputTokens, maxOutputTokens, maxTotalTokens }) };
-};
+import { effectiveRuntimeBudget } from "../kernel/config-types.js";
+export { effectiveRuntimeBudget };
 
 /** Main runs and children use identical durable guards. Token transport controls
  * remain separate for providers that cannot accept maxTokens. */

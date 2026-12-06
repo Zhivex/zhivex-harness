@@ -1,9 +1,9 @@
 import { governanceReportCli } from './governance-report.js';
-import { inspectRuntimeDiagnostics } from "../runtime/runtime-diagnostics.js";
+import { inspectRuntimeDiagnostics } from "../kernel/runtime-diagnostics.js";
 import { formatUsageLedger } from "../runtime/usage-ledger.js";
 import { resolveHarnessConfig } from "../runtime/config.js";
+import { cancelHarnessRun } from "../runtime/run-cancellation.js";
 import {
-  cancelHarnessRun,
   cleanupHarnessRuns,
   inspectHarnessRun,
   listHarnessRuns,

@@ -29,7 +29,7 @@ import {
 import { type HarnessRunOptions, type ZhivexHarness } from "../runtime/harness.js";
 import { type AgentTelemetryObserver } from "@zhivex-ai/agents/ops";
 import { serializeStreamEvent, serializeStreamResult } from "./cli-stream.js";
-import { normalizeHarnessError } from "../runtime/errors.js";
+import { normalizeHarnessError } from "../kernel/errors.js";
 import { type CliOptions } from "./arguments.js";
 import { resumeCommand } from "./resume-metadata.js";
 

@@ -8,7 +8,7 @@ import { createInMemoryAgentRunStore, createSqliteAgentRunStore } from '@zhivex-
 import { wrapLanguageModel, fingerprintAgentHarness, type AgentRunState, type LanguageModel, type ModelGenerateInput } from '@zhivex-ai/core';
 import { ProviderToolCallError } from '@zhivex-ai/core/provider';
 import { openHarnessPersistence, sqliteAdapter, type HarnessPersistence } from '../packages/core/src/persistence/operations.js';
-import { budgetLedgerScope } from '../packages/core/src/runtime/budget-ledger-scope.js';
+import { budgetLedgerScope } from '../packages/core/src/kernel/budget-ledger-scope.js';
 import { SqliteDatabase } from '../packages/core/src/persistence/sqlite-database.js';
 import { resolveHarnessConfig } from '../packages/core/src/runtime/config.js';
 import { createHarnessStateBackup, importHarnessStateBackup } from '../packages/core/src/persistence/state-backup.js';

@@ -1,7 +1,7 @@
 import { tool, type ToolExecutionContext } from "@zhivex-ai/agents";
 import { serializeJsonValue } from "@zhivex-ai/core";
 import { z } from "zod";
-import { type HarnessConfig } from "../runtime/config.js";
+import { type HarnessConfig } from "../kernel/config-types.js";
 import { createEditProposal, fileDigestSchema } from "../workspace/edit-contracts.js";
 import { Workspace } from "../workspace/workspace.js";
 import { harnessExecutionSession } from "../execution/execution-environment.js";

@@ -1,7 +1,7 @@
-import { providerDiagnostic, providerDiagnosticSchema } from "./provider-diagnostics.js";
-import { PROVIDER_STATUS_CATEGORIES, readProviderFailureRecord } from "./provider-transient.js";
+import { providerDiagnostic, providerDiagnosticSchema } from "../kernel/provider-diagnostics.js";
+import { PROVIDER_STATUS_CATEGORIES, readProviderFailureRecord } from "../kernel/provider-transient.js";
 import { z } from "zod";
-import { HARNESS_ERROR_CODES } from "./errors.js";
+import { HARNESS_ERROR_CODES } from "../kernel/errors.js";
 
 const systemCodes = ["ENOENT", "EACCES", "EPERM", "ENOSPC", "EIO", "EISDIR", "ENOTDIR", "ECONNRESET", "ECONNREFUSED", "ETIMEDOUT", "ENOTFOUND", "EAI_AGAIN", "ABORT_ERR"] as const;
 const kinds = ["AssertionError", "Error", "TypeError", "RangeError", "SyntaxError", "ProviderToolCallError", "QwenStreamEventError", "AbortError", "TimeoutError", "ZodError", "GuardrailTriggeredError"] as const;

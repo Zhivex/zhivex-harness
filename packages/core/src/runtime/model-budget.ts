@@ -1,7 +1,7 @@
 import type { LanguageModelMiddleware, ModelGenerateInput, TokenUsage } from "@zhivex-ai/core";
 import { ProviderToolCallError } from "@zhivex-ai/core/provider";
 import { z } from "zod";
-import { inspectRuntimeDiagnostics } from "./runtime-diagnostics.js";
+import { inspectRuntimeDiagnostics } from "../kernel/runtime-diagnostics.js";
 import { estimateContextTokens, measureContext } from "../context/context-metrics.js";
 
 export const MODEL_BUDGET_KEY = "zhivexTransportBudget";
