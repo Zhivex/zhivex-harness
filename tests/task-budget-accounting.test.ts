@@ -6,7 +6,7 @@ import { createMockLanguageModel } from '@zhivex-ai/agents/testing';
 import { resolveHarnessConfig } from '../packages/core/src/runtime/config.js';
 import { openHarnessPersistence } from '../packages/core/src/persistence/operations.js';
 import { TaskBudget } from '../packages/core/src/runtime/task-budget.js';
-import { budgetLedgerNamespace } from '../packages/core/src/runtime/budget-ledger-scope.js';
+import { budgetLedgerNamespace } from '../packages/core/src/kernel/budget-ledger-scope.js';
 import { UsageLedger, inspectTaskMonetaryUsage } from '../packages/core/src/runtime/usage-ledger.js';
 
 const pricing = { schemaVersion: 1 as const, prices: [{ provider: 'mock', model: 'accounting', inputUsdPerMillion: 0,

@@ -7,7 +7,7 @@ import { taskSources } from "../context/task-memory.js";
 import type { createRepairProgress } from "./repair-progress.js";
 
 export const REPAIR_CONTROLLER_KEY = "zhivexRepairController";
-import { verifierSchema } from "./repair-verifier.js";
+import { verifierSchema } from "../kernel/repair-verifier.js";
 const digestSchema = z.string().regex(/^sha256:[a-f0-9]{64}$/);
 const stateSchema = z.object({ schemaVersion: z.literal(1),
   phase: z.enum(["explore", "reproduce", "candidate", "verify", "recover", "delivered", "incomplete"]),

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { providerDiagnostic } from "../packages/core/src/runtime/provider-diagnostics.js";
+import { providerDiagnostic } from "../packages/core/src/kernel/provider-diagnostics.js";
 import { sanitizedErrorDetails } from "../packages/core/src/runtime/error-diagnostics.js";
 import { inspectProviderResponse } from "../scripts/time-to-safe-fix-model-observer.js";
 

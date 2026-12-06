@@ -47,7 +47,7 @@ import {
   type MutationAuditEntry
 } from "../workspace/edit-contracts.js";
 import { FileSizeLimitError, readRegularFileNoFollow, statRegularFileNoFollow } from "../workspace/file-security.js";
-import { HarnessError, HarnessExecutionError } from "../runtime/errors.js";
+import { HarnessError, HarnessExecutionError } from "../kernel/errors.js";
 import { resolvePackageCheckCommand } from "./package-manager.js";
 import { Workspace, type CommandResult } from "../workspace/workspace.js";
 

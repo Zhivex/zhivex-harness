@@ -31,7 +31,7 @@ import {
 } from "./file-security.js";
 import { resolvePackageCheckCommand } from "../execution/package-manager.js";
 import { runPortableProcess } from "../execution/process-runtime.js";
-import { HarnessWorkspaceError } from "../runtime/errors.js";
+import { HarnessWorkspaceError } from "../kernel/errors.js";
 import { binaryAfterEditMessage, firstDisallowedControlBytes, textGuards } from "./text-integrity.js";
 
 /** Host-only. Model tool input cannot set this, and the default is off. */

@@ -7,8 +7,8 @@ import { createRedactionPolicy } from "@zhivex-ai/agents";
 import { SqliteDatabase } from "./sqlite-database.js";
 import { sqliteAdapter } from "./operations.js";
 import { ensurePrivateDatabase } from "./sessions.js";
-import { HarnessConfigError, HarnessStateConflictError, HarnessWorkspaceError } from "../runtime/errors.js";
-import { isReservedBudgetNamespace } from "../runtime/budget-ledger-scope.js";
+import { HarnessConfigError, HarnessStateConflictError, HarnessWorkspaceError } from "../kernel/errors.js";
+import { isReservedBudgetNamespace } from "../kernel/budget-ledger-scope.js";
 
 export const HARNESS_PROJECT_MEMORY_SCHEMA_VERSION = 1 as const;
 export const HARNESS_PROJECT_MEMORY_LIMITS = Object.freeze({ entries: 128, entryBytes: 4096,

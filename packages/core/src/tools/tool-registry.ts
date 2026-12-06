@@ -1,5 +1,5 @@
 import type { ToolSet } from "@zhivex-ai/core";
-import { HarnessConfigError } from "../runtime/errors.js";
+import { HarnessConfigError } from "../kernel/errors.js";
 
 /** Reserved regardless of which backend/skill subset is enabled. */
 export const LOCAL_TOOL_NAMES = new Set([

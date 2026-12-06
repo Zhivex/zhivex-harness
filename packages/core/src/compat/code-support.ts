@@ -23,7 +23,7 @@ export const inspectCodeStateDatabase = (databasePath: string) => {
 export { modelReasoningEfforts, reasoningEffortSchema } from "../providers/reasoning.js";
 export type { HarnessReasoningEffort } from "../providers/reasoning.js";
 export { DEFAULT_HARNESS_MAX_STEPS } from "../runtime/config.js";
-export { inspectRuntimeDiagnostics } from "../runtime/runtime-diagnostics.js";
+export { inspectRuntimeDiagnostics } from "../kernel/runtime-diagnostics.js";
 export { harnessToolExecution } from "../runtime/tool-execution.js";
 export { USAGE_LEDGER_KEY, formatUsageLedger, inspectUsageLedger, usagePricingSchema } from "../runtime/usage-ledger.js";
 export { FileChangedWhileReadingError, FileSizeLimitError, UnsafeFileTypeError, readRegularFileNoFollow } from "../workspace/file-security.js";

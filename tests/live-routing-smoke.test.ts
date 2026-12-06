@@ -10,7 +10,7 @@ import { runLiveRoutingSmoke, type RoutingSmokeDependencies } from "../scripts/l
 import { routingFailure } from "../scripts/live-routing-diagnostics.js";
 import { assertNoForbiddenDiagnosticContent, parseSanitizedOperationalError, restoreSanitizedOperationalError,
   sanitizeOperationalError, summarizeReleaseGates } from "../scripts/release-diagnostics.js";
-import { HarnessProviderError } from "../packages/core/src/runtime/errors.js";
+import { HarnessProviderError } from "../packages/core/src/kernel/errors.js";
 
 const privateValue = "PRIVATE_PROMPT_KEY_PATH_MODEL_RUN_ID";
 const env = { ZHIVEX_HARNESS_LIVE: "1", ZHIVEX_HARNESS_LIVE_PARENT_PROVIDER: "openai",

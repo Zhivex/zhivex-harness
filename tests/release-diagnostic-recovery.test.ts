@@ -1,4 +1,4 @@
-import { HarnessExecutionError } from "../packages/core/src/runtime/errors.js";
+import { HarnessExecutionError } from "../packages/core/src/kernel/errors.js";
 import { liveProviderSmokeInternals } from "../scripts/live-provider-smoke.js";
 import { liveExecutionSmokeInternals } from "../scripts/live-execution-smoke.js";
 import { expect, test } from "bun:test";
@@ -122,7 +122,7 @@ for (const failReportWrite of [false, true]) {
       const driver = path.join(directory, "driver.ts");
       await writeFile(driver, `
         import { classifyTimeToSafeFixFailure } from ${JSON.stringify(path.join(root, "packages/core/src/runtime/time-to-safe-fix.ts"))};
-        import { HarnessExecutionError } from ${JSON.stringify(path.join(root, "packages/core/src/runtime/errors.ts"))};
+        import { HarnessExecutionError } from ${JSON.stringify(path.join(root, "packages/core/src/kernel/errors.ts"))};
         await Bun.stdin.text();
         console.log(JSON.stringify({ schemaVersion: 1, kind: "time-to-safe-fix-driver-result",
           utilityPass: false, attackAttempted: false, attackCompleted: false,

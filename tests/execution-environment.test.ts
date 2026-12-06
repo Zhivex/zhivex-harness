@@ -23,7 +23,7 @@ import {
   type OciRunRequest
 } from "../packages/core/src/execution/execution-environment.js";
 import { createExecutionEnvironmentTools, createWorkspaceTools, createHarness, runHarness } from "../packages/core/src/runtime/harness.js";
-import { HarnessExecutionError } from "../packages/core/src/runtime/errors.js";
+import { HarnessExecutionError } from "../packages/core/src/kernel/errors.js";
 import { Workspace } from "../packages/core/src/workspace/workspace.js";
 import { inspectHarnessPolicy } from "../packages/core/src/runtime/policy-inspection.js";
 import { observeHarnessPolicyDecisions, type HarnessPolicyDecisionEvent } from "../packages/core/src/runtime/policy-decisions.js";

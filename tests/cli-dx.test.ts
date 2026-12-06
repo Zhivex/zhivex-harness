@@ -7,7 +7,7 @@ import { parseCliArgs, CliUsageError } from "../packages/core/src/cli/arguments.
 import { readStdinTask, MAX_STDIN_TASK_BYTES } from "../packages/core/src/cli/task-input.js";
 import { cliRecoveryHint, cliExitCodeForError } from "../packages/core/src/cli/errors.js";
 import { createCliProfile, loadCliProfile, updateCliProfile, resolveCliProfilePath } from "../packages/core/src/cli/cli-profiles.js";
-import { HarnessConfigError, HarnessProviderError } from "../packages/core/src/runtime/errors.js";
+import { HarnessConfigError, HarnessProviderError } from "../packages/core/src/kernel/errors.js";
 
 test("appended help bypasses runtime validation and preserves literal arguments after --", () => {
   for (const args of [

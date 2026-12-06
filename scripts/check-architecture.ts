@@ -2,6 +2,7 @@ import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import ts from "typescript-compiler-api";
 import apiContract from "../contracts/engine-api.json";
+import layeringBaseline from "./architecture-layering-baseline.json";
 
 export interface SourceDependency { target: string; typeOnly: boolean; computed?: boolean }
 
@@ -32,9 +33,15 @@ export const sourceDependencies = (source: string): SourceDependency[] => {
 
 const desktopPackageImports = new Set(["assistant/managed/setup", "assistant/managed/secrets", "application/protocol", "application/client", "application", "engine", "protocol", "client", "service", "models", "desktop/v1/state", "desktop/v1/providers"].map(name => `@zhivex-ai/harness/${name}`));
 const assistantPackageImports = new Set([...Object.keys(apiContract.entrypoints).filter(name => name.startsWith("./assistant/")).map(name => name.slice(2)),"application/protocol", "application/client", "application", "engine", "protocol", "client", "service"].map(name => `@zhivex-ai/harness/${name}`));
+/** Layers below the composition root: they may use src/kernel/ but never src/runtime/. */
+export const LOWER_LAYERS = ["workspace", "persistence", "providers", "execution", "tools", "context", "integrations", "approvals"] as const;
+const lowerLayerPattern = new RegExp(`^src/(?:${LOWER_LAYERS.join("|")})/`);
+const allowedLayeringEdges: ReadonlySet<string> = new Set(layeringBaseline.allowed);
+export const layeringEdge = (file: string, target: string) => `${file} -> ${target}`;
+
 const resolveSource = (file: string, target: string) => path.posix.normalize(path.posix.join(path.posix.dirname(file), target)).replace(/\.js$/, ".ts");
 
-export const architectureViolations = (file: string, source: string): string[] => {
+export const architectureViolations = (file: string, source: string, baseline: ReadonlySet<string> = allowedLayeringEdges, usedBaseline?: Set<string>): string[] => {
   const physicalFile = file;
   file = file.replace(/^packages\/core\/src/, "src").replace(/^packages\/desktop/, "desktop");
   const violations: string[] = [];
@@ -80,6 +87,14 @@ export const architectureViolations = (file: string, source: string): string[] =
       reject("the Desktop catalog surface must not load host implementations");
     }
     if (file.startsWith("src/cli/") && target === "src/cli.ts") reject("CLI modules must not import their executable facade");
+    if (file.startsWith("src/kernel/") && /^src\//.test(target) && !target.startsWith("src/kernel/")) {
+      reject("the kernel is the lowest layer and must not depend on any other source folder");
+    }
+    if (lowerLayerPattern.test(file) && target.startsWith("src/runtime/")) {
+      const edge = layeringEdge(file, target);
+      if (baseline.has(edge)) usedBaseline?.add(edge);
+      else reject("lower layers must not depend on runtime/; move the shared module into kernel/ or its owning layer");
+    }
     if (file.startsWith("src/tools/") && !dependency.typeOnly && target === "src/runtime/harness.ts") {
       reject("tool implementations must not load the harness composition root");
     }
@@ -117,6 +132,7 @@ export const engineBoundaryViolations = (sources: ReadonlyMap<string, string>, e
 export const checkArchitecture = async (root: string): Promise<string[]> => {
   const violations: string[] = [];
   const sources = new Map<string, string>();
+  const usedBaseline = new Set<string>();
   const visit = async (directory: string): Promise<void> => {
     for (const entry of await readdir(path.join(root, directory), { withFileTypes: true })) {
       const physical = `${directory}/${entry.name}`;
@@ -125,12 +141,15 @@ export const checkArchitecture = async (root: string): Promise<string[]> => {
       else if (/\.tsx?$/.test(entry.name)) {
         const source = await readFile(path.join(root, physical), "utf8");
         sources.set(file, source);
-        violations.push(...architectureViolations(physical, source));
+        violations.push(...architectureViolations(physical, source, allowedLayeringEdges, usedBaseline));
       }
     }
   };
   await visit("packages/core/src");
   await visit("packages/cli/src");
+  for (const edge of allowedLayeringEdges) {
+    if (!usedBaseline.has(edge)) violations.push(`${edge}: stale layering baseline entry; remove it from scripts/architecture-layering-baseline.json`);
+  }
   violations.push(...engineBoundaryViolations(sources));
   return violations;
 };

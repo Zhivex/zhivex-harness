@@ -6,7 +6,7 @@ import path from "node:path";
 
 import type { LanguageModel } from "@zhivex-ai/agents";
 import type { AgentStoreScope } from "@zhivex-ai/agents/ops";
-import { HarnessConfigError, HarnessProviderError } from "./errors.js";
+import { HarnessConfigError, HarnessProviderError } from "../kernel/errors.js";
 import {
   BUILTIN_PROVIDER_REGISTRATIONS,
   DEFAULT_PROVIDER_REGISTRY,

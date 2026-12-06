@@ -1,6 +1,6 @@
 import { effectiveRuntimeBudget } from "../runtime/runtime-policy.js";
 import { protectStateFromGit } from "./state-gitignore.js";
-import { inspectRuntimeDiagnostics, inspectRuntimeManifest } from "../runtime/runtime-diagnostics.js";
+import { inspectRuntimeDiagnostics, inspectRuntimeManifest } from "../kernel/runtime-diagnostics.js";
 import { inspectUsageLedger, USAGE_LEDGER_KEY } from "../runtime/usage-ledger.js";
 import { RUNTIME_DIAGNOSTICS_KEY } from "../runtime/runtime-checkpoints.js";
 import { chmod, lstat, mkdir, open } from "node:fs/promises";
@@ -34,10 +34,10 @@ import { createAgentRunLedger } from "@zhivex-ai/agents/control-plane";
 import { defaultHarnessNamespace, type HarnessConfig, type HarnessStoreBackend } from "../runtime/config.js";
 import { SqliteDatabase } from "./sqlite-database.js";
 import { validateStateDirectory } from "./state-directory.js";
-import { HarnessStateConflictError, HarnessWorkspaceError } from "../runtime/errors.js";
+import { HarnessStateConflictError, HarnessWorkspaceError } from "../kernel/errors.js";
 
 import { TaskBudget, TASK_BUDGET_KEY, inspectTaskBudgetSummary } from '../runtime/task-budget.js';
-import { bindBudgetLedgerStore, budgetLedgerScope } from "../runtime/budget-ledger-scope.js";
+import { bindBudgetLedgerStore, budgetLedgerScope } from "../kernel/budget-ledger-scope.js";
 
 type SqliteDatabaseLike = SqliteAgentRunStoreOptions["db"];
 

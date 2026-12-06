@@ -4,7 +4,7 @@ import { formatCliHelp } from "./cli/cli-help.js";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { HARNESS_VERSION } from "./version.js";
-import { harnessErrorDocument } from "./runtime/errors.js";
+import { harnessErrorDocument } from "./kernel/errors.js";
 import { applyCliProfile, resolveCliDefaults } from "./cli/cli-profiles.js";
 import { parseCliArgs } from "./cli/arguments.js";
 import { annotateCliStreamError, cliStreamErrorSequence, terminalErrorMessage } from "./cli/presentation.js";

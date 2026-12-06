@@ -1,5 +1,5 @@
 import { CredentialSetupError } from "./cli-credentials.js";
-import { HarnessConfigError, HarnessError } from "../runtime/errors.js";
+import { HarnessConfigError, HarnessError } from "../kernel/errors.js";
 import { CliUsageError, CLI_COMMANDS } from "./arguments.js";
 
 export const cliRecoveryHint = (error: unknown, argv: string[]): string => {

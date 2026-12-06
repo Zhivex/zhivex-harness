@@ -161,7 +161,7 @@ import { tool } from "@zhivex-ai/core";
 import { z } from "zod";
 import { createRepairController } from "../packages/core/src/runtime/repair-controller.js";
 import { createRepairProgress } from "../packages/core/src/runtime/repair-progress.js";
-import { inspectRuntimeDiagnostics, inspectRuntimeManifest } from "../packages/core/src/runtime/runtime-diagnostics.js";
+import { inspectRuntimeDiagnostics, inspectRuntimeManifest } from "../packages/core/src/kernel/runtime-diagnostics.js";
 import { missingPackageLinks } from "../scripts/package-documentation.js";
 
 const execute = (tools: ToolSet, name: string, input: unknown) => {

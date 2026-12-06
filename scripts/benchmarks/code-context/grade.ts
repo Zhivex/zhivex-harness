@@ -38,7 +38,7 @@ export async function executeTests(task:string,code:string){
  const root=realpathSync(await mkdtemp('/tmp/code-context-grade-'));
  try{
   // The only import in these two repository modules is this error class.
-  code=code.replace('"../runtime/errors.js"','"./errors.ts"');
+  code=code.replace('"../runtime/errors.js"','"./errors.ts"').replace('"../kernel/errors.js"','"./errors.ts"');
   await writeFile(`${root}/candidate.ts`,code);
   await writeFile(`${root}/errors.ts`,'export class HarnessWorkspaceError extends Error {}');
   await writeFile(`${root}/candidate.test.ts`,testsFor(task));

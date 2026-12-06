@@ -3,7 +3,7 @@ import { resolveHarnessConfig, type HarnessConfig } from "../runtime/config.js";
 import { openHarnessPersistence } from "../persistence/operations.js";
 import { CLI_JSON_SCHEMA_VERSION } from "./cli-stream.js";
 import { openCliSessionStore, type CliSession, type SessionRunStatus } from "../persistence/sessions.js";
-import { HarnessStateConflictError } from "../runtime/errors.js";
+import { HarnessStateConflictError } from "../kernel/errors.js";
 import { CliUsageError, type CliOptions } from "./arguments.js";
 
 export const openSessionStoreForConfig = (config: HarnessConfig) => openCliSessionStore({

@@ -9,7 +9,7 @@ import { getAgentBudgetStatus } from "@zhivex-ai/agents";
 
 import { issueExplicitReviewResponses } from "../packages/core/src/approvals/explicit-review.js";
 import { createEditProposal } from "../packages/core/src/workspace/edit-contracts.js";
-import { HarnessConfigError } from "../packages/core/src/runtime/errors.js";
+import { HarnessConfigError } from "../packages/core/src/kernel/errors.js";
 import { createHarness, runHarness } from "../packages/core/src/runtime/harness.js";
 import { cancelHarnessRun, inspectHarnessRun } from "../packages/core/src/persistence/operations.js";
 import { runHarnessReviewGroup } from "../packages/core/src/runtime/orchestration.js";

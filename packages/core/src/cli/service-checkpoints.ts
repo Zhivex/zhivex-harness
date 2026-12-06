@@ -1,7 +1,7 @@
 import type {ApplicationClient} from '../application/client.js';
 import type {HarnessClientData} from '../client/protocol.js';
 import type {CliOptions} from './arguments.js';
-import {HarnessConfigError, HarnessStateConflictError} from '../runtime/errors.js';
+import {HarnessConfigError, HarnessStateConflictError} from '../kernel/errors.js';
 import {randomUUID} from 'node:crypto';
 
 /** Uses host-owned stores and revision checks; never opens project files in the CLI. */

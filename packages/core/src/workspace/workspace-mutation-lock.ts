@@ -4,7 +4,7 @@ import { lstat, mkdir, open, realpath } from "node:fs/promises";
 import path from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { statRegularFileNoFollow } from "./file-security.js";
-import { HarnessStateConflictError, HarnessWorkspaceError } from "../runtime/errors.js";
+import { HarnessStateConflictError, HarnessWorkspaceError } from "../kernel/errors.js";
 import { SqliteDatabase } from "../persistence/sqlite-database.js";
 
 const ownership = new AsyncLocalStorage<ReadonlyMap<string, { active: boolean }>>();

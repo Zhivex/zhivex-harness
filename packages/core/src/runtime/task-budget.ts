@@ -2,7 +2,7 @@ import { taskUsageAdmission, type TaskUsageAdmission } from './task-usage-contex
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { bindBudgetLedgerStore, budgetLedgerScope } from "./budget-ledger-scope.js";
+import { bindBudgetLedgerStore, budgetLedgerScope } from "../kernel/budget-ledger-scope.js";
 import { createAgentBudgetCoordinator, fingerprintAgentHarness, serializeJsonValue,
   type AgentRunState, type AgentStoreScope, type LanguageModelMiddleware, type TokenUsage, type ToolSet } from '@zhivex-ai/core';
 import type { AgentRunStore } from '@zhivex-ai/agents/ops';

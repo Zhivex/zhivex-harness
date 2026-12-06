@@ -1,5 +1,5 @@
 import { openHarnessProjectMemory, type HarnessProjectMemoryOptions } from "./project-memory.js";
-import { HarnessConfigError } from "../runtime/errors.js";
+import { HarnessConfigError } from "../kernel/errors.js";
 
 export const HARNESS_MEMORY_COMMANDS = ["remember", "list", "read", "update", "forget", "suggest", "accept", "clear", "enable", "disable", "context"] as const;
 /** Host/CLI operations only: these commands are never added to the model tool catalog. */

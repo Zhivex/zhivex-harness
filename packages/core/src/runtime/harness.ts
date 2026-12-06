@@ -132,7 +132,7 @@ import {
   HarnessStateConflictError,
   HarnessWorkspaceError,
   normalizeHarnessError
-} from "./errors.js";
+} from "../kernel/errors.js";
 import { APPROVAL_VERSION, TerminalVerificationFailure, readOnlyMetadata, terminalCheckpoint } from "../tools/shared.js";
 import { createWorkspaceTools } from "../tools/workspace.js";
 import { createExecutionEnvironmentTools } from "../tools/execution.js";

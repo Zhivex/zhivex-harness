@@ -30,7 +30,7 @@ import {
   type SessionRunStatus
 } from "../persistence/sessions.js";
 import { runResultDocument } from "./run-document.js";
-import { HarnessStateConflictError, harnessErrorDocument, providerStreamDiagnostic } from "../runtime/errors.js";
+import { HarnessStateConflictError, harnessErrorDocument, providerStreamDiagnostic } from "../kernel/errors.js";
 import { openWorkspaceCheckpointStore, type WorkspaceRestoreOperation } from '../persistence/workspace-checkpoints.js';
 import {
   harnessClientRequestSchema,

@@ -1,7 +1,7 @@
 import { GoogleAuth } from "google-auth-library";
 import { createVertex } from "@zhivex-ai/vertex";
 import { wrapLanguageModel, type StreamEvent } from "@zhivex-ai/core";
-import { providerDiagnostic, providerDiagnosticSchema } from "../runtime/provider-diagnostics.js";
+import { providerDiagnostic, providerDiagnosticSchema } from "../kernel/provider-diagnostics.js";
 import {
   VERTEX_TRANSIENT_ATTEMPTS,
   isEmptyModelTurn,
@@ -9,7 +9,7 @@ import {
   classifyProviderFailure,
   transientBackoffMs,
   type ProviderStatusCategory
-} from "../runtime/provider-transient.js";
+} from "../kernel/provider-transient.js";
 import type { GenerateResult } from "@zhivex-ai/core";
 
 const CLOUD_PLATFORM_SCOPE = "https://www.googleapis.com/auth/cloud-platform";

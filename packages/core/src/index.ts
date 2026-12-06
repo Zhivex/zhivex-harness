@@ -268,13 +268,13 @@ export {
   HarnessWorkspaceError,
   harnessErrorDocument,
   normalizeHarnessError
-} from "./runtime/errors.js";
+} from "./kernel/errors.js";
 export type {
   HarnessErrorCategory,
   HarnessErrorCode,
   HarnessErrorDocument,
   HarnessErrorOptions
-} from "./runtime/errors.js";
+} from "./kernel/errors.js";
 
 export {
   CHANGE_ENVELOPE_DIGEST_ALGORITHM,

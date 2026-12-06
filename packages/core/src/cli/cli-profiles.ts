@@ -13,7 +13,7 @@ import {
   type HarnessConfigInput,
   type HarnessProvider
 } from "../runtime/config.js";
-import { HarnessConfigError } from "../runtime/errors.js";
+import { HarnessConfigError } from "../kernel/errors.js";
 import {
   FileChangedWhileReadingError,
   FileSizeLimitError,

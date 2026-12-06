@@ -16,6 +16,7 @@ certification remain separate work.
 
 | Folder | Responsibility |
 | --- | --- |
+| `kernel/` | Lowest layer: error taxonomy, provider failure diagnostics and budget ledger scopes; depends on no other source folder |
 | `runtime/` | Agent composition, configuration, policies, budgets, repair and diagnostics |
 | `approvals/` | Approval history, diffs and review previews |
 | `workspace/` | Safe file access, edits, change envelopes and mutation locks |
@@ -110,7 +111,13 @@ preserve class and schema identity across entrypoints.
 ## Enforcement and verification
 
 `bun run architecture:check` checks static imports, re-exports, literal dynamic
-imports, `require` calls and import types. It runs in the main Harness `check` gate. The App repository owns its
+imports, `require` calls and import types. It runs in the main Harness `check` gate.
+It also enforces layering: `kernel/` imports no other source folder, and the
+lower layers (`workspace/`, `persistence/`, `providers/`, `execution/`, `tools/`,
+`context/`, `integrations/`, `approvals/`) may use `kernel/` but not `runtime/`.
+The remaining legacy edges are listed in
+`scripts/architecture-layering-baseline.json`. That list may only shrink: a new
+edge fails the gate, and an entry that no longer occurs must be deleted. The App repository owns its
 separate import-boundary and packaged-runtime checks. Computed module paths are not a supported way to cross these boundaries.
 The architecture tests also bundle the Desktop protocol for a browser to catch
 accidental transitive host dependencies.

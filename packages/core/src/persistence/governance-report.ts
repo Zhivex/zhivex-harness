@@ -5,7 +5,7 @@ import { approvalDecisionViews, APPROVAL_HISTORY_KEY } from '../approvals/approv
 import { inspectUsageLedger, USAGE_LEDGER_KEY } from '../runtime/usage-ledger.js';
 import { readTaskAcceptanceLedger, TASK_ACCEPTANCE_EVIDENCE_KEY } from '../runtime/task-acceptance-record.js';
 import { taskCheckReceiptSchema } from '../runtime/task-acceptance-checks.js';
-import { inspectRuntimeManifest } from '../runtime/runtime-diagnostics.js';
+import { inspectRuntimeManifest } from '../kernel/runtime-diagnostics.js';
 import { governanceReference as reference, governanceSessionSchema, governanceHistorySchema, governanceEnvelopeSchema, readGovernanceSession, projectGovernanceEnvelopes, type GovernanceSessionSource } from './governance-context.js';
 import { HARNESS_VERSION } from '../version.js';
 

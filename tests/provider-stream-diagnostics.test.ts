@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { createQwen } from "@zhivex-ai/qwen";
 import { createHarness } from "../packages/core/src/runtime/harness.js";
 import { createHarnessClientAdapter } from "../packages/core/src/client/adapter.js";
-import { harnessErrorDocument, normalizeHarnessError } from "../packages/core/src/runtime/errors.js";
+import { harnessErrorDocument, normalizeHarnessError } from "../packages/core/src/kernel/errors.js";
 import { streamEventDocument } from "../packages/core/src/client/stream.js";
 import { cliRunEventDocumentSchema } from "../packages/core/src/client/json-contracts.js";
 

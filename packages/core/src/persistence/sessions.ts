@@ -8,7 +8,7 @@ import type { AgentStoreScope } from "@zhivex-ai/agents/ops";
 import { SqliteDatabase } from "./sqlite-database.js";
 import { protectStateFromGit } from "./state-gitignore.js";
 import { validateStateDirectory } from "./state-directory.js";
-import { HarnessConfigError, HarnessStateConflictError, HarnessWorkspaceError } from "../runtime/errors.js";
+import { HarnessConfigError, HarnessStateConflictError, HarnessWorkspaceError } from "../kernel/errors.js";
 
 export const HARNESS_SESSION_INDEX_FILE = "operations.sqlite";
 export const HARNESS_SESSION_SCHEMA_VERSION = 1 as const;

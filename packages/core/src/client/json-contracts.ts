@@ -4,7 +4,7 @@ import { reasoningEffortSchema } from "../providers/reasoning.js";
 import { changeEnvelopeSchema } from "../workspace/change-envelope.js";
 import { CLI_EVENT_SCHEMA_VERSION, CLI_JSON_SCHEMA_VERSION } from "./stream.js";
 import { PROVIDERS } from "../runtime/config.js";
-import { HARNESS_ERROR_CODES, HARNESS_ERROR_SCHEMA_VERSION } from "../runtime/errors.js";
+import { HARNESS_ERROR_CODES, HARNESS_ERROR_SCHEMA_VERSION } from "../kernel/errors.js";
 
 const observationalDocument = <T extends z.ZodRawShape>(shape: T) =>
   z.object(shape).passthrough();

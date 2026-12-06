@@ -1,6 +1,6 @@
 import type { HarnessProvider } from '../packages/core/src/runtime/config.js';
-import { isRetryableProviderFailure } from '../packages/core/src/runtime/provider-transient.js';
-import { HarnessConfigError, HarnessExecutionError } from '../packages/core/src/runtime/errors.js';
+import { isRetryableProviderFailure } from '../packages/core/src/kernel/provider-transient.js';
+import { HarnessConfigError, HarnessExecutionError } from '../packages/core/src/kernel/errors.js';
 import { diagnosticFingerprint, parseSanitizedOperationalError, sanitizeOperationalError } from './release-diagnostics.js';
 import { createHash } from 'node:crypto';
 import { errorDetailsSchema } from '../packages/core/src/runtime/error-diagnostics.js';

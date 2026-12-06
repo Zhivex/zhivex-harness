@@ -303,7 +303,7 @@
       "issue": "https://github.com/Zhivex/zhivex-harness/issues/28",
       "evidence": [
         "scripts/package-smoke.ts",
-        "src/runtime/errors.ts",
+        "src/kernel/errors.ts",
         "tests/errors.test.ts"
       ]
     },

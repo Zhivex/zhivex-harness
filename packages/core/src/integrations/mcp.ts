@@ -26,7 +26,7 @@ import {
   HarnessExecutionError,
   HarnessProviderError,
   HarnessWorkspaceError
-} from "../runtime/errors.js";
+} from "../kernel/errors.js";
 import { readRegularFileNoFollow } from "../workspace/file-security.js";
 import { HARNESS_VERSION } from "../version.js";
 
