@@ -1,9 +1,9 @@
-import { z } from "zod";
 import { wrapLanguageModel, type LanguageModel, type ModelCapabilities } from "@zhivex-ai/core";
 import { DEFAULT_PROVIDER_REGISTRY } from "./providers.js";
+import { reasoningEffortSchema, type HarnessReasoningEffort } from "../kernel/config-types.js";
 
-export const reasoningEffortSchema = z.enum(["default", "none", "minimal", "low", "medium", "high", "xhigh", "max"]);
-export type HarnessReasoningEffort = z.infer<typeof reasoningEffortSchema>;
+export { reasoningEffortSchema };
+export type { HarnessReasoningEffort };
 export const supportedReasoningEfforts = (capabilities: ModelCapabilities): HarnessReasoningEffort[] =>
   ["default", ...(capabilities.reasoning ? capabilities.reasoningEfforts ?? [] : [])];
 

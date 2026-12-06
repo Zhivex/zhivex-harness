@@ -2,22 +2,15 @@
   "description": "Known lower-layer imports from src/runtime/. This list may only shrink: move the shared module into src/kernel/ (or the owning layer) and delete its entry. New entries are rejected in review.",
   "allowed": [
     "src/context/task-memory.ts -> src/runtime/task-acceptance-record.ts",
-    "src/execution/execution-environment.ts -> src/runtime/config.ts",
     "src/execution/execution-environment.ts -> src/runtime/task-acceptance-delivery.ts",
     "src/persistence/governance-context.ts -> src/runtime/policy-decisions.ts",
     "src/persistence/governance-report.ts -> src/runtime/task-acceptance-checks.ts",
     "src/persistence/governance-report.ts -> src/runtime/task-acceptance-record.ts",
     "src/persistence/governance-report.ts -> src/runtime/usage-ledger.ts",
-    "src/persistence/host-database-backup.ts -> src/runtime/config.ts",
-    "src/persistence/operations.ts -> src/runtime/config.ts",
     "src/persistence/operations.ts -> src/runtime/runtime-checkpoints.ts",
     "src/persistence/operations.ts -> src/runtime/runtime-policy.ts",
     "src/persistence/operations.ts -> src/runtime/task-budget.ts",
     "src/persistence/operations.ts -> src/runtime/usage-ledger.ts",
-    "src/persistence/state-backup.ts -> src/runtime/config.ts",
-    "src/persistence/state-backup.ts -> src/runtime/task-budget.ts",
-    "src/providers/capabilities.ts -> src/runtime/config.ts",
-    "src/providers/routing.ts -> src/runtime/config.ts",
-    "src/tools/execution.ts -> src/runtime/config.ts"
+    "src/persistence/state-backup.ts -> src/runtime/task-budget.ts"
   ]
 }

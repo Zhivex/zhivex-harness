@@ -1,11 +1,7 @@
 import type { LanguageModel } from "@zhivex-ai/agents";
 
-import {
-  DEFAULT_PROVIDER_REGISTRY,
-  HARNESS_SUBAGENT_PROFILES,
-  type HarnessProviderRegistry,
-  type HarnessSubagentProfile
-} from "../runtime/config.js";
+import { DEFAULT_PROVIDER_REGISTRY, type HarnessProviderRegistry } from "./providers.js";
+import { HARNESS_SUBAGENT_PROFILES, type HarnessSubagentProfile } from "../kernel/config-types.js";
 
 export interface HarnessModelRoute {
   profile: HarnessSubagentProfile;

@@ -38,7 +38,7 @@ import {
   type HarnessConfig,
   type HarnessExecutionConfig,
   type HarnessOciRuntime
-} from "../runtime/config.js";
+} from "../kernel/config-types.js";
 import {
   MAX_EDIT_CHANGES,
   MAX_EDIT_PROPOSAL_BYTES,

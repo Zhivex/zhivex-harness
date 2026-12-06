@@ -31,7 +31,7 @@ import {
 } from "@zhivex-ai/agents/ops";
 import { createAgentRunLedger } from "@zhivex-ai/agents/control-plane";
 
-import { defaultHarnessNamespace, type HarnessConfig, type HarnessStoreBackend } from "../runtime/config.js";
+import { defaultHarnessNamespace, type HarnessConfig, type HarnessStoreBackend } from "../kernel/config-types.js";
 import { SqliteDatabase } from "./sqlite-database.js";
 import { validateStateDirectory } from "./state-directory.js";
 import { HarnessStateConflictError, HarnessWorkspaceError } from "../kernel/errors.js";

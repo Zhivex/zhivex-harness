@@ -16,7 +16,7 @@ certification remain separate work.
 
 | Folder | Responsibility |
 | --- | --- |
-| `kernel/` | Lowest layer: error taxonomy, provider failure diagnostics and budget ledger scopes; depends on no other source folder |
+| `kernel/` | Lowest layer: error taxonomy, configuration constants and types, provider failure diagnostics and budget ledger scopes; depends on no other source folder |
 | `runtime/` | Agent composition, configuration, policies, budgets, repair and diagnostics |
 | `approvals/` | Approval history, diffs and review previews |
 | `workspace/` | Safe file access, edits, change envelopes and mutation locks |

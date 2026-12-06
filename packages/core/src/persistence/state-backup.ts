@@ -9,7 +9,7 @@ import { z } from "zod";
 import { normalizeAgentRunState, type AgentRunState } from "@zhivex-ai/agents";
 import { createSqliteAgentRunStore } from "@zhivex-ai/agents/ops";
 
-import type { HarnessConfig } from "../runtime/config.js";
+import type { HarnessConfig } from "../kernel/config-types.js";
 import { HarnessStateConflictError, HarnessWorkspaceError } from "../kernel/errors.js";
 import { HARNESS_OPERATIONS_SCHEMA_VERSION, HARNESS_SQLITE_FILE, openHarnessPersistence, sqliteAdapter } from "./operations.js";
 import { HARNESS_SESSION_SCHEMA_VERSION, openCliSessionStore } from "./sessions.js";
