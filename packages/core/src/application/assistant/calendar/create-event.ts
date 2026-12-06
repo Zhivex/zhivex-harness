@@ -1,18 +1,9 @@
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
+import {instant, createEventInputSchema, createEventProposalSchema} from '../../shared/calendar-proposals.js';
+export {createEventInputSchema, createEventProposalSchema};
 import type {CalendarStore} from './store.js';
 import {CalendarHttpError} from './http.js';
-const instant = z.string().datetime({offset: true});
-const eventFields = {
-  summary: z.string().trim().min(1).max(1000), start: instant, end: instant,
-  attendees: z.array(z.string().email().max(320).transform(value => value.toLowerCase())).max(100).transform(values => [...new Set(values)].sort()),
-};
-export const createEventInputSchema = z.strictObject({requestId: z.string().uuid(), ...eventFields}).refine(value => Date.parse(value.end) > Date.parse(value.start), 'End must follow start');
-export const createEventProposalSchema = z.strictObject({
-  schemaVersion: z.literal(1), kind: z.literal('create'), operationId: z.string().uuid(), eventId: z.string().regex(/^[0-9a-f]{32}$/),
-  connectionId: z.string(), accountId: z.string(), calendarId: z.string(),
-  ...eventFields, sendUpdates: z.literal('all'), createdAt: z.number(), expiresAt: z.number(),
-}).refine(value => Date.parse(value.end) > Date.parse(value.start), 'End must follow start');
 type Proposal = z.infer<typeof createEventProposalSchema>;
 type Row = {proposal: string; input_digest: string; status: string; result: string | null};
 const digest = (value: unknown) => 'sha256:' + createHash('sha256').update(JSON.stringify(value)).digest('hex');

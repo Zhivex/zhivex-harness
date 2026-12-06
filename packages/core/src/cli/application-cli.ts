@@ -1,7 +1,7 @@
 import type {CodeContextSnapshot} from '../application/code/context.js';
 import {z} from 'zod';
 import type {AutomationSnapshot} from '../application/automation.js';
-import {validZone} from '../application/assistant/automation/time.js';
+import {validZone} from '../application/shared/time.js';
 import {connectApplication} from '../application/client.js';
 import type {NotesSnapshot} from '../application/notes.js';
 import type {PersonalSnapshot} from '../application/personal-state.js';

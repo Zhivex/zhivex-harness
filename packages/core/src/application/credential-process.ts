@@ -2,7 +2,7 @@ import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {realpath} from 'node:fs/promises';
 import {z} from 'zod';
-import type {SecretStore} from './assistant/managed/secrets.js';
+import type {SecretStore} from './shared/secrets.js';
 
 const requestSchema = z.discriminatedUnion('operation', [
   z.object({operation: z.literal('read'), account: z.string().regex(/^[a-f0-9]{64}$/)}).strict(),

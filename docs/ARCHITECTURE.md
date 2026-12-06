@@ -42,6 +42,17 @@ Internal source paths are not public package exports. Repository consumers,
 tests and tooling follow the grouped paths; the supported package-root exports,
 binary paths and stable declaration signatures remain unchanged.
 
+## Assistant boundary
+
+Assistant (`src/application/assistant/`) is a product built on the engine and is
+planned to move to its own package. The application coordinator
+(`src/application/coordinator.ts` and its client) is the only core module that
+may load it, through `assistant/managed/setup.ts`. Contracts that both sides need
+(calendar proposal schemas, time-zone helpers, the secret store interface) live
+in `src/application/shared/`, and Assistant re-exports them so its public
+entrypoints are unchanged. The architecture check rejects any other import from
+core into Assistant.
+
 ## Client protocol and execution
 
 - `src/client/protocol.ts` defines schemas and client types. Its only runtime

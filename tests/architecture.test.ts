@@ -73,6 +73,17 @@ test("kernel is the lowest layer and lower layers cannot reach into runtime", ()
   expect(architectureViolations("src/runtime/harness.ts", 'import { Workspace } from "../workspace/workspace.js";')).toEqual([]);
 });
 
+test("core reaches Assistant only through the coordinator", () => {
+  expect(architectureViolations("src/application/coordinator.ts", 'import { startManagedAssistant } from "./assistant/managed/setup.js";')).toEqual([]);
+  expect(architectureViolations("src/application/coordinator-client.ts", 'import type { startManagedAssistant } from "./assistant/managed/setup.js";')).toEqual([]);
+  expect(architectureViolations("src/application/coordinator.ts", 'import { validZone } from "./assistant/automation/time.js";')).toHaveLength(1);
+  expect(architectureViolations("src/application/agenda.ts", 'import { validZone } from "./assistant/automation/time.js";')).toHaveLength(1);
+  expect(architectureViolations("src/cli/application-cli.ts", 'import type { SecretStore } from "../application/assistant/managed/secrets.js";')).toHaveLength(1);
+  expect(architectureViolations("src/application/agenda.ts", 'import { validZone } from "./shared/time.js";')).toEqual([]);
+  expect(architectureViolations("src/application/assistant/calendar/calendar.ts", 'import { proposalSchema } from "../../shared/calendar-proposals.js";')).toEqual([]);
+  expect(architectureViolations("src/engine/assistant/runtime.ts", 'export { createAssistantRuntime } from "../../application/assistant/runtime.js";')).toEqual([]);
+});
+
 test("source root is reserved for entrypoints and package metadata", () => {
   expect(architectureViolations("src/new-feature.ts", "export const feature = true;")).toHaveLength(1);
   expect(architectureViolations("src/runtime/new-feature.ts", "export const feature = true;")).toEqual([]);

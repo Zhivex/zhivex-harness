@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {z} from 'zod';
 import {connectApplication} from './client.js';
 import type {ManagedApplication} from './coordinator-client.js';
-import {validZone} from './assistant/automation/time.js';
+import {validZone} from './shared/time.js';
 
 const stateSchema = z.object({
   schedule: z.object({enabled: z.number().int().min(0).max(1), revision: z.number().int(), next_at: z.number()}).nullable(),

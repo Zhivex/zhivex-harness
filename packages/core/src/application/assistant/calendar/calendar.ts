@@ -1,12 +1,13 @@
 import {createCalendarCreation} from './create-event.js';
 import { randomUUID, createHash } from 'node:crypto';
 import { z } from 'zod';
+import { instant, eventId, changeSchema, proposalSchema, type CalendarProposal } from '../../shared/calendar-proposals.js';
+export { changeSchema, proposalSchema };
+export type { CalendarProposal };
 import type { CalendarStore } from './store.js';
 import { createCalendarOAuth } from './oauth.js';
 import { googleJson, CalendarHttpError, type CalendarFetch } from './http.js';
 
-const instant = z.string().datetime({ offset: true });
-const eventId = z.string().regex(/^[A-Za-z0-9_-]{1,1024}$/);
 const time = z.object({ dateTime: instant.optional(), date: z.string().optional(), timeZone: z.string().max(100).optional() });
 const eventSchema = z.object({ id: eventId, etag: z.string().min(1).max(256).regex(/^[^\r\n]+$/),
   status: z.string().optional(), summary: z.string().max(1000).default(''), start: time, end: time,
@@ -16,14 +17,6 @@ const eventSchema = z.object({ id: eventId, etag: z.string().min(1).max(256).reg
   attendeesOmitted: z.boolean().optional(), recurringEventId: z.string().optional(), recurrence: z.array(z.string()).optional(),
   eventType: z.string().optional(), extendedProperties: z.object({ private: z.record(z.string(), z.string()).optional() }).optional() });
 export type CalendarEvent = z.infer<typeof eventSchema>;
-export const changeSchema = z.strictObject({ summary: z.string().max(1000), start: instant, end: instant })
-  .refine(value => Date.parse(value.start) < Date.parse(value.end), 'End must follow start');
-export const proposalSchema = z.strictObject({ schemaVersion: z.literal(1), operationId: z.string().uuid(),
-  connectionId: z.string(), accountId: z.string(), calendarId: z.string(), eventId,
-  etag: z.string(), before: z.strictObject({ summary: z.string(), start: instant, end: instant, timeZone: z.string().nullable() }),
-  after: changeSchema, notifiedAttendees: z.array(z.string()), sendUpdates: z.literal('all'),
-  metadataChange: z.literal('Record private zhivexOperation marker'), createdAt: z.number(), expiresAt: z.number() });
-export type CalendarProposal = z.infer<typeof proposalSchema>;
 type Operation = { proposal: string; status: string; result: string | null };
 const canonical = (value: unknown): string => Array.isArray(value) ? `[${value.map(canonical).join(',')}]` :
   value && typeof value === 'object' ? `{${Object.entries(value).sort(([a], [b]) => a.localeCompare(b)).map(([k,v]) => JSON.stringify(k)+':'+canonical(v)).join(',')}}` : JSON.stringify(value);
