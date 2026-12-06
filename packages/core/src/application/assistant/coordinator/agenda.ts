@@ -1,10 +1,10 @@
-import type {AgendaSnapshot} from './contracts.js';
-export type {AgendaSnapshot} from './contracts.js';
-import {createEventInputSchema} from './assistant/calendar/create-event.js';
+import type {AgendaSnapshot} from '../../contracts.js';
+export type {AgendaSnapshot} from '../../contracts.js';
+import {createEventInputSchema} from '../../shared/calendar-proposals.js';
 import {z} from 'zod';
-import {connectApplication} from './client.js';
-import type {ManagedApplication} from './coordinator-client.js';
-import {dayWindow, validZone} from './assistant/automation/time.js';
+import {connectApplication} from '../../client.js';
+import type {AssistantApplication as ManagedApplication} from './methods.js';
+import {dayWindow, validZone} from '../../shared/time.js';
 const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(value => Number.isFinite(Date.parse(value + 'T00:00:00Z')) && new Date(value + 'T00:00:00Z').toISOString().slice(0, 10) === value);
 const timeSchema = z.object({date: dateSchema.optional(), dateTime: z.string().refine(value => /(?:Z|[+-]\d{2}:\d{2})$/.test(value) && Number.isFinite(Date.parse(value))).optional()}).refine(value => Boolean(value.date) !== Boolean(value.dateTime));
 const eventSchema = z.object({id: z.string().min(1), summary: z.string().max(16000), status: z.string().optional(), busy: z.boolean().optional(), start: timeSchema, end: timeSchema}).refine(value => Boolean(value.start.date) === Boolean(value.end.date) && Date.parse(value.end.dateTime ?? value.end.date!) > Date.parse(value.start.dateTime ?? value.start.date!));

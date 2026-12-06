@@ -2,7 +2,7 @@ import { acquireSqliteAccess } from "../../../persistence/sqlite-access.js";
 import { assertNoApplicationMigration } from "../../../persistence/migration-guard.js";
 import {syncPrivateDirectory} from '../private-directory.js';
 import type {AssistantSetupState} from '../../contracts.js';
-import { createCodeProjects } from '../../code/projects.js';
+import type { CodeProjectServices } from '../../shared/managed-application.js';
 import {
   secret,
   providerSchema,
@@ -272,7 +272,9 @@ export async function startManagedAssistant(
     failure = '',
     loaded = false,
     busy = false;
-  const codeProjects = (() => { try { return createCodeProjects({ directory: path.join(directory, 'code'),
+  // Code projects are owned by the coordinator; this product only stores their
+  // registry in its lease database and resolves the saved model connections.
+  const codeServices: CodeProjectServices = {
     read: () => { const row = lease.prepare('SELECT value FROM code_projects WHERE id=1').get() as {value: string} | undefined; return row ? JSON.parse(row.value) : undefined; },
     save: value => { lease.prepare('INSERT OR REPLACE INTO code_projects VALUES(1,?)').run(JSON.stringify(value)); },
     connection: id => {
@@ -283,7 +285,7 @@ export async function startManagedAssistant(
       return { engine: {provider: provider.provider, model: config.model, modelInstance: provider.model, storeBackend: 'sqlite', subagentProfiles: [],
         executionBackend: 'none', toolPolicy: {schemaVersion: 1, explicitReview: {schemaVersion: 1}, rules: []}}, sensitiveValues: [savedProvider.apiKey] };
     },
-  }); } catch (error) { release(); throw error; } })();
+  };
   let oauth: Awaited<ReturnType<typeof startCalendarAuthorization>> | undefined;
   let oauthWork: Promise<void> | undefined;
   let telegram:
@@ -1266,14 +1268,13 @@ export async function startManagedAssistant(
     } catch (error) {
       failure = code(error);
     }
-    await codeProjects.restore();
     let closing: Promise<void> | undefined;
     return {
-      state, action, codeProjects,
+      state, action, codeServices,
       authorizationUrl: () => oauth?.url,
       async shutdownSummary() {
         const runtimes: { area: 'assistant' | 'code'; activeRuns: number; pendingReviews: number; available: boolean }[] = [];
-        for (const [area, owned] of [['assistant', host], ['code', codeProjects.currentHost()]] as const) {
+        for (const [area, owned] of [['assistant', host]] as const) {
           if (!owned) continue;
           try {
             const client = await connectAssistant(owned.credentialsPath);
@@ -1293,7 +1294,7 @@ export async function startManagedAssistant(
           host?.pauseAdmission();
           await host?.cancelActive();
           await oauthWork;
-        } finally { try { await codeProjects.close(); } finally { try { await host?.close(); } finally { release(); } } }
+        } finally { try { await host?.close(); } finally { release(); } }
       })(),
     };
   } catch (error) {

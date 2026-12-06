@@ -5,7 +5,7 @@ import {startManagedAssistant} from '../packages/core/src/application/assistant/
 import {startAssistantHost} from '../packages/core/src/application/assistant/host.js';
 import {openTelegramStore} from '../packages/core/src/application/assistant/telegram/store.js';
 import {createDailyScheduler} from '../packages/core/src/application/assistant/automation/scheduler.js';
-import {applicationAutomation} from '../packages/core/src/application/automation.js';
+import {applicationAutomation} from '../packages/core/src/application/assistant/coordinator/automation.js';
 import {connectApplication} from '../packages/core/src/application/client.js';
 
 test('automation configuration is scoped, confirmed, stale-safe and uses persisted scheduler state', async () => {

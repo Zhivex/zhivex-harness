@@ -1,6 +1,6 @@
-import {createEventProposalSchema} from './assistant/calendar/create-event.js';
+import {createEventProposalSchema} from './shared/calendar-proposals.js';
 import {z} from 'zod';
-import {proposalSchema} from './assistant/calendar/calendar.js';
+import {proposalSchema} from './shared/calendar-proposals.js';
 import type {ApprovalReviewItem} from './approval-review.js';
 const detailsSchema = z.object({proposal: proposalSchema, status: z.literal('proposed')});
 /** Called only after the complete stored details pass the host's credential-redaction gate. */

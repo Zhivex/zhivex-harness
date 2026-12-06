@@ -32,6 +32,10 @@ export const sourceDependencies = (source: string): SourceDependency[] => {
 
 const desktopPackageImports = new Set(["assistant/managed/setup", "assistant/managed/secrets", "application/protocol", "application/client", "application", "engine", "protocol", "client", "service", "models", "desktop/v1/state", "desktop/v1/providers"].map(name => `@zhivex-ai/harness/${name}`));
 const assistantPackageImports = new Set([...Object.keys(apiContract.entrypoints).filter(name => name.startsWith("./assistant/")).map(name => name.slice(2)),"application/protocol", "application/client", "application", "engine", "protocol", "client", "service"].map(name => `@zhivex-ai/harness/${name}`));
+/** Composition points that host the managed Assistant in the coordinator; the coordinator itself receives it injected. */
+const ASSISTANT_HOST_FILES: ReadonlySet<string> = new Set(["src/engine/application.ts", "src/application/coordinator-launcher.ts"]);
+const ASSISTANT_HOST_ENTRY = "src/application/assistant/coordinator/index.ts";
+
 /** Layers below the composition root: they may use src/kernel/ but never src/runtime/. */
 export const LOWER_LAYERS = ["workspace", "persistence", "providers", "execution", "tools", "context", "integrations", "approvals"] as const;
 const lowerLayerPattern = new RegExp(`^src/(?:${LOWER_LAYERS.join("|")})/`);
@@ -89,6 +93,10 @@ export const architectureViolations = (file: string, source: string): string[] =
     }
     if (lowerLayerPattern.test(file) && target.startsWith("src/runtime/")) {
       reject("lower layers must not depend on runtime/; move the shared module into kernel/ or its owning layer");
+    }
+    if (file.startsWith("src/") && !/^src\/(?:application|engine)\/assistant\//.test(file) && target.startsWith("src/application/assistant/") &&
+        !(ASSISTANT_HOST_FILES.has(file) && target === ASSISTANT_HOST_ENTRY)) {
+      reject("only the application entrypoint and launcher may compose Assistant; the coordinator receives it injected and contracts live in src/application/shared/");
     }
     if (file.startsWith("src/tools/") && !dependency.typeOnly && target === "src/runtime/harness.ts") {
       reject("tool implementations must not load the harness composition root");

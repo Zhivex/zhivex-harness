@@ -73,6 +73,18 @@ test("kernel is the lowest layer and lower layers cannot reach into runtime", ()
   expect(architectureViolations("src/runtime/harness.ts", 'import { Workspace } from "../workspace/workspace.js";')).toEqual([]);
 });
 
+test("only the entrypoint and launcher compose Assistant; the coordinator receives it injected", () => {
+  expect(architectureViolations("src/engine/application.ts", "export { startApplicationCoordinator } from '../application/assistant/coordinator/index.js';")).toEqual([]);
+  expect(architectureViolations("src/application/coordinator-launcher.ts", "import { acquireApplicationCoordinator } from './assistant/coordinator/index.js';")).toEqual([]);
+  expect(architectureViolations("src/application/coordinator.ts", 'import { startManagedAssistant } from "./assistant/managed/setup.js";')).toHaveLength(1);
+  expect(architectureViolations("src/application/coordinator-launcher.ts", 'import { startManagedAssistant } from "./assistant/managed/setup.js";')).toHaveLength(1);
+  expect(architectureViolations("src/application/agenda.ts", 'import { validZone } from "./assistant/automation/time.js";')).toHaveLength(1);
+  expect(architectureViolations("src/cli/application-cli.ts", 'import type { SecretStore } from "../application/assistant/managed/secrets.js";')).toHaveLength(1);
+  expect(architectureViolations("src/application/coordinator.ts", "import type { ManagedApplicationFactory } from './shared/managed-application.js';")).toEqual([]);
+  expect(architectureViolations("src/application/assistant/coordinator/agenda.ts", "import { validZone } from '../../shared/time.js';")).toEqual([]);
+  expect(architectureViolations("src/engine/assistant/runtime.ts", 'export { createAssistantRuntime } from "../../application/assistant/runtime.js";')).toEqual([]);
+});
+
 test("source root is reserved for entrypoints and package metadata", () => {
   expect(architectureViolations("src/new-feature.ts", "export const feature = true;")).toHaveLength(1);
   expect(architectureViolations("src/runtime/new-feature.ts", "export const feature = true;")).toEqual([]);

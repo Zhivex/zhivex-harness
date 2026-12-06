@@ -39,7 +39,7 @@ export type { RemoteTargets } from '../application/code/github-git-transport.js'
 export { openGitHubGitTransport } from '../application/code/github-git-transport.js';
 export { openGitHubPullRequestTransport } from '../application/code/github-pr-transport.js';
 
-export { startApplicationCoordinator } from '../application/coordinator.js';
-export { acquireApplicationCoordinator } from '../application/coordinator.js';
+export { startApplicationCoordinator } from '../application/assistant/coordinator/index.js';
+export { acquireApplicationCoordinator } from '../application/assistant/coordinator/index.js';
 
 export {createProcessSecretStore, runCredentialWorker} from '../application/credential-process.js';

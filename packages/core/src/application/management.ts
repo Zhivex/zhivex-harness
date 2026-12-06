@@ -1,9 +1,10 @@
 import {z} from 'zod';
 import type {ManagedApplication} from './coordinator-client.js';
+import type {createCodeProjects} from './code/projects.js';
 
 const requestSchema = z.object({resource: z.enum(['agents', 'connections', 'projects']), action: z.string(), args: z.array(z.string()).max(3), input: z.unknown().optional(), confirmed: z.boolean().optional()}).strict();
 /** Shared management operations. The coordinator serializes these with setup and project changes. */
-export async function manageApplication(manager: ManagedApplication, raw: unknown) {
+export async function manageApplication(manager: ManagedApplication, projects: ReturnType<typeof createCodeProjects>, raw: unknown) {
   const {resource, action, args, input, confirmed} = requestSchema.parse(raw);
   if (resource !== 'projects' && manager.state().locked) throw new Error('SETUP_KEYCHAIN_UNAVAILABLE');
   const arity = (count: number) => {if (args.length !== count) throw new Error('APPLICATION_ARGUMENTS_INVALID');};
@@ -34,10 +35,10 @@ export async function manageApplication(manager: ManagedApplication, raw: unknow
   }
   switch(action) {
     case 'list': arity(0); break;
-    case 'open': arity(2); await manager.codeProjects.open(args[0]!, args[1]!); break;
-    case 'connection': arity(2); await manager.codeProjects.configure(args[0]!, args[1]!); break;
-    case 'select': arity(1); await manager.codeProjects.select(args[0]!); break;
+    case 'open': arity(2); await projects.open(args[0]!, args[1]!); break;
+    case 'connection': arity(2); await projects.configure(args[0]!, args[1]!); break;
+    case 'select': arity(1); await projects.select(args[0]!); break;
     default: throw new Error('APPLICATION_ACTION_INVALID');
   }
-  return {schemaVersion: 1 as const, kind: 'application-projects' as const, ...manager.codeProjects.state()};
+  return {schemaVersion: 1 as const, kind: 'application-projects' as const, ...projects.state()};
 }
