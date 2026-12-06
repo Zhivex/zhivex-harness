@@ -689,13 +689,17 @@ describe("versioned JSON contracts", () => {
 });
 
 describe("CLI process contract", () => {
-  test("uses stable success, usage, runtime, and doctor exit codes", async () => {
+  test("exits successfully for --version", async () => {
     const version = await runCli(["--version"]);
     expect(version).toMatchObject({ exitCode: CLI_EXIT_CODES.success, stdout: `${HARNESS_VERSION}\n` });
+  });
 
+  test("uses the usage exit code for invalid arguments", async () => {
     const usage = await runCli(["run", "--max-steps", "invalid"]);
     expect(usage.exitCode).toBe(CLI_EXIT_CODES.usageError);
+  });
 
+  test("uses the usage exit code and JSON error for invalid doctor configuration", async () => {
     const invalidConfig = await runCli(["doctor", "--execution", "host", "--json"]);
     expect(invalidConfig.exitCode).toBe(CLI_EXIT_CODES.usageError);
     expect(JSON.parse(invalidConfig.stderr)).toEqual({
@@ -707,7 +711,9 @@ describe("CLI process contract", () => {
         retryable: false
       }
     });
+  });
 
+  test("uses the usage exit code for an invalid environment provider", async () => {
     const invalidEnvironmentProvider = await runCli(["doctor", "--json"], {
       ZHIVEX_HARNESS_PROVIDER: "deepseek"
     });
@@ -716,10 +722,14 @@ describe("CLI process contract", () => {
       kind: "error",
       error: { code: "CONFIG_INVALID", category: "configuration" }
     });
+  });
 
+  test("uses the runtime exit code when chat cannot start", async () => {
     const runtime = await runCli(["chat"]);
     expect(runtime.exitCode).toBe(CLI_EXIT_CODES.runtimeError);
+  });
 
+  test("uses the doctor exit code for an unsafe state directory", async () => {
     const workspace = path.resolve(import.meta.dir, "..");
     const doctor = await runCli([
       "doctor",
