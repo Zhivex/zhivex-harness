@@ -1,6 +1,7 @@
 import type {ApplicationCatalogSnapshot, ApplicationHello, ApplicationError} from './contracts.js';
 import {connectApplication} from './client.js';
 import {manageApplication} from './management.js';
+import {createCodeProjects} from './code/projects.js';
 import { createServer } from 'node:http';
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto';
 import { chmod, lstat, realpath, rename, unlink, writeFile } from 'node:fs/promises';
@@ -12,20 +13,41 @@ import type { CoordinatorSnapshot } from './coordinator-client.js';
 const requestSchema = z.object({version: z.number().int(), method: z.enum(['reply-watch-proposal', 'mail-draft-proposal', 'catalog', 'calendar-create-proposal', 'notes', 'agenda', 'authorization', 'automation', 'hello', 'personal-state', 'management', 'state', 'shutdown', 'shutdown-summary', 'action', 'code-configure', 'code-open', 'code-select', 'code-retry', 'code-tools', 'code-delivery']), input: z.unknown().optional()}).strict();
 const actionSchema = z.object({name: z.string(), value: z.unknown().optional()}).strict();
 const toolSchema = z.object({action: z.string(), value: z.unknown().optional()}).strict();
+/** Advisory activity of one runtime for the quit preview; inspection never pauses or cancels work. */
+async function runtimeActivity(area: 'assistant' | 'code', credentialsPath: string) {
+  try {
+    const result = await (await connectApplication(credentialsPath)).command({method: 'session.list'});
+    if (!result.ok || result.data.kind !== 'sessions') throw new Error('SHUTDOWN_STATE_UNAVAILABLE');
+    const runs = result.data.sessions.flatMap(session => session.runs).filter(run => !['completed', 'failed', 'cancelled', 'timed_out'].includes(run.status));
+    return {area, activeRuns: runs.length, pendingReviews: runs.filter(run => run.status === 'waiting_approval').length, available: true};
+  } catch { return {area, activeRuns: 0, pendingReviews: 0, available: false}; }
+}
+
 /** One manager lease and one authenticated control endpoint per private application directory. */
 export async function startApplicationCoordinatorHost(directory: string, startManager: ManagedApplicationFactory) {
   const manager = await startManager(directory);
+  // The coordinator owns Code projects; the product only stores their registry and resolves connections.
+  let projects: ReturnType<typeof createCodeProjects> | undefined;
+  try {
+    directory = await realpath(directory);
+    projects = createCodeProjects({directory: path.join(directory, 'code'), ...manager.codeServices});
+    await projects.restore();
+  } catch (error) {
+    try {await projects?.close();} finally {await manager.close();}
+    throw error;
+  }
+  const codeProjects = projects;
+  const closeHosted = async () => {try {await codeProjects.close();} finally {await manager.close();}};
   let queue = Promise.resolve(), closing = false, closePromise: Promise<void> | undefined;
   let socketOwned = false, credentialsOwned = false;
-  directory = await realpath(directory);
   const socketPath = path.join(directory, 'coordinator.sock'), credentialsPath = path.join(directory, 'coordinator.json');
   const token = randomBytes(32).toString('hex'), generation = randomUUID();
-  const state = (): CoordinatorSnapshot => ({state: manager.state(), credentialsPath: manager.currentHost()?.credentialsPath, code: manager.codeProjects.state(), codeCredentialsPath: manager.codeProjects.currentHost()?.credentialsPath});
+  const state = (): CoordinatorSnapshot => ({state: manager.state(), credentialsPath: manager.currentHost()?.credentialsPath, code: codeProjects.state(), codeCredentialsPath: codeProjects.currentHost()?.credentialsPath});
   const readController = new AbortController();
   const dispatch = async (raw: unknown) => {
     const request = requestSchema.parse(raw);
     if (request.version !== 1) throw new Error('COORDINATOR_VERSION_UNSUPPORTED');
-    const projects = manager.codeProjects;
+    const projects = codeProjects;
     switch (request.method) {
       case 'hello': {
         const input = z.object({versions: z.array(z.number().int()).min(1).max(16)}).strict().parse(request.input ?? {versions:[1]});
@@ -43,9 +65,12 @@ export async function startApplicationCoordinatorHost(directory: string, startMa
       }
       case 'state': return state();
       case 'authorization': return {url: manager.authorizationUrl() ?? null};
-      case 'management': return manageApplication(manager, request.input);
+      case 'management': return manageApplication(manager, projects, request.input);
       case 'shutdown': z.object({confirmed: z.literal(true)}).strict().parse(request.input); return {status: 'stop-requested'};
-      case 'shutdown-summary': return manager.shutdownSummary();
+      case 'shutdown-summary': {
+        const summary = await manager.shutdownSummary(), host = projects.currentHost();
+        return host ? {...summary, runtimes: [...summary.runtimes, await runtimeActivity('code', host.credentialsPath)]} : summary;
+      }
       case 'action': {const input = actionSchema.parse(request.input); await manager.action(input.name, input.value); return state();}
       case 'code-configure': {const input = z.object({id: z.string(), connectionId: z.string()}).strict().parse(request.input); await projects.configure(input.id, input.connectionId); return state();}
       case 'code-open': {const input = z.object({workspace: z.string(), connectionId: z.string()}).strict().parse(request.input); await projects.open(input.workspace, input.connectionId); return state();}
@@ -109,8 +134,8 @@ export async function startApplicationCoordinatorHost(directory: string, startMa
     await chmod(socketPath, 0o600);
     const temporary = credentialsPath + '.' + randomBytes(8).toString('hex');
     try {await writeFile(temporary, JSON.stringify({schemaVersion: 1, socketPath, token}), {mode: 0o600, flag: 'wx'}); await rename(temporary, credentialsPath); credentialsOwned = true;} finally {await unlink(temporary).catch(() => {});}
-  } catch (error) {if (server.listening) await new Promise<void>(resolve => server.close(() => resolve())); await removeOwned(); await manager.close(); throw error;}
-  close = () => closePromise ??= (async () => {closing = true; readController.abort(); await queue; await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())); try {await manager.close();} finally {await removeOwned();}})();
+  } catch (error) {if (server.listening) await new Promise<void>(resolve => server.close(() => resolve())); await removeOwned(); await closeHosted(); throw error;}
+  close = () => closePromise ??= (async () => {closing = true; readController.abort(); await queue; await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())); try {await closeHosted();} finally {await removeOwned();}})();
   return {credentialsPath, state, close};
 }
 

@@ -47,7 +47,10 @@ binary paths and stable declaration signatures remain unchanged.
 Assistant (`src/application/assistant/`) is a product built on the engine and is
 planned to move to its own package. The application coordinator
 (`src/application/coordinator.ts`) does not import it. The coordinator owns the
-authenticated control endpoint, leases, Code projects and the built-in methods.
+authenticated control endpoint, the Code projects lifecycle (creation, restore,
+shutdown preview and close) and the built-in methods. The hosted product keeps
+the directory lease, stores the Code project registry in it and resolves saved
+model connections through `CodeProjectServices`.
 It receives the hosted product through `ManagedApplicationFactory`
 (`src/application/shared/managed-application.ts`). The product supplies its own
 coordinator methods: agenda, automation, notes, personal state and the calendar,
