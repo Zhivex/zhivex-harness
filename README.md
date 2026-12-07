@@ -1,5 +1,7 @@
 # Zhivex Code
 
+Version `1.8.1` is the source candidate paired with Code `0.5.1`.
+
 Version `1.8.0` is the current public npm release, paired with Code `0.5.0` pinned exactly to it. Both packages are published and verified on `latest`. See [publication evidence](https://github.com/Zhivex/zhivex-harness/blob/main/docs/reports/PUBLICATION_1_8_0_CODE_0_5_0.md).
 
 [![npm @zhivex-ai/code](https://img.shields.io/npm/v/@zhivex-ai/code?label=npm%20%40zhivex-ai%2Fcode)](https://www.npmjs.com/package/@zhivex-ai/code)

@@ -1,6 +1,6 @@
 {
   "name": "@zhivex-ai/harness",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "description": "Governed, provider-portable runtime for coding agents with durable approvals and isolated repository execution.",
   "type": "module",
   "license": "MIT",
@@ -422,7 +422,7 @@
     "@zhivex-ai/anthropic": "0.16.2",
     "@zhivex-ai/azure-openai": "0.8.1",
     "@zhivex-ai/bedrock": "2.1.4",
-    "@zhivex-ai/core": "1.41.0",
+    "@zhivex-ai/core": "1.41.2",
     "@zhivex-ai/gemini": "0.16.1",
     "@zhivex-ai/meta": "0.4.0",
     "@zhivex-ai/openai": "0.19.1",
@@ -433,7 +433,7 @@
   },
   "overrides": {
     "@zhivex-ai/harness": "link:.",
-    "@zhivex-ai/core": "1.41.0",
+    "@zhivex-ai/core": "1.41.2",
     "glob": "14.0.3",
     "minimatch": "11.0.4"
   },

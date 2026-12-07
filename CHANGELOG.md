@@ -6,6 +6,13 @@ The project follows Semantic Versioning. During `0.x`, minor releases may change
 
 ## Unreleased
 
+## 1.8.1 - 2026-12-07
+
+- Prepare patch Harness `1.8.1` paired with Code `0.5.1` pinned to `1.8.1` for npm `latest`; published `latest` remains `1.8.0` / `0.5.0` until release-bound certification and publication complete.
+- Reuse prepared SQLite statements per connection (LRU cache of 128) and track scoped session index byte quota incrementally in an additive trigger-maintained `zhivex_cli_session_usage` table without changing the session schema version (#292).
+- Introduce the `kernel/` architecture layer, enforce strict runtime layering, and split `runtime/harness.ts` by responsibility with no public API or stable signature changes (#294).
+- Update coordinated SDK pins (`@zhivex-ai/core@1.41.2` matching adapter floors, `@zhivex-ai/agents@1.13.1`, `@zhivex-ai/bedrock@2.1.4`, `@zhivex-ai/gemini@0.16.1`, `@zhivex-ai/openai@0.19.1`, `@zhivex-ai/vertex@1.4.0`), `@agentclientprotocol/sdk@2.12.1`, parallelized CI checks (#293), and workflow pins (`github/codeql-action` 4.39.5, `actions/setup-node` 7.2.0).
+
 ## 1.8.0 - 2026-11-19
 
 - Support local folders outside Git for governed data and presentation exports. Expose optional read-attempt diagnostics through the engine.

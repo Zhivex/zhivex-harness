@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.5.1 - 2026-12-07
+
+- Pin the runtime exactly to Harness `1.8.1` and align `@zhivex-ai/core@1.41.2`, `@zhivex-ai/agents@1.13.1`, and optional `@napi-rs/keyring@2.1.2`.
+- Publish only after Harness `1.8.1` is published and verified on `latest`; published `latest` remains Code `0.5.0` and Harness `1.8.0`.
+
 ## 0.5.0 - 2026-11-19
 
 - Pin the runtime to Harness 1.8.0 and honor an explicit approval mode in the shared CLI.
