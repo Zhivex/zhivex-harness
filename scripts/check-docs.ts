@@ -165,7 +165,7 @@ const expectedCurrentSdkDependencies = {
   "@zhivex-ai/anthropic": "0.16.2",
   "@zhivex-ai/azure-openai": "0.8.1",
   "@zhivex-ai/bedrock": "2.1.4",
-  "@zhivex-ai/core": "1.41.0",
+  "@zhivex-ai/core": "1.41.2",
   "@zhivex-ai/gemini": "0.16.1",
   "@zhivex-ai/meta": "0.4.0",
   "@zhivex-ai/openai": "0.19.1",
