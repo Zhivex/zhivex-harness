@@ -22,5 +22,9 @@ for (const directory of root.workspaces) {
 }
 const lock = await readFile('bun.lock','utf8');
 for (const name of root.workspaces) assert(lock.includes(`"${name}":`), `${name} missing from root lockfile`);
+assert(!lock.includes('"@zhivex-ai/harness@root:"'), 'bun.lock must not use @zhivex-ai/harness@root: (hardlinks repo files into node_modules on Linux)');
+assert(lock.includes('"@zhivex-ai/harness@link:."'), 'bun.lock must preserve @zhivex-ai/harness@link:.');
+const matrix = await lstat('evaluations/representative-assembly-matrix.json');
+assert(matrix.isFile() && matrix.nlink === 1, 'evaluations/representative-assembly-matrix.json must stay a single-link regular file');
 assert(root.scripts.build.includes('--root ./packages/core/src'));
 console.log('Core/CLI workspaces and runtime metadata verified; Electron is external.');

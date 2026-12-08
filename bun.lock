@@ -39,7 +39,7 @@
       "dependencies": {
         "@zhivex-ai/agents": "1.13.1",
         "@zhivex-ai/core": "1.41.2",
-        "@zhivex-ai/harness": "1.8.1",
+        "@zhivex-ai/harness": "1.8.2",
         "zod": "4.6.7",
       },
       "devDependencies": {
@@ -53,7 +53,7 @@
     },
     "packages/core": {
       "name": "@zhivex-internal/core-workspace",
-      "version": "1.8.1",
+      "version": "1.8.2",
     },
   },
   "overrides": {
@@ -235,7 +235,7 @@
 
     "@zhivex-ai/gemini": ["@zhivex-ai/gemini@0.16.1", "", { "dependencies": { "@zhivex-ai/core": "^1.41.2", "zod": "^4.6.7" } }, "sha512-+5s/qrz9RQIr44puhjbX3DSduPre71JKI7vVsNduquZfPidvW6DYUDy5PMMk5b5z8EcCkcVzeMpfjyu6Y0U9Hw=="],
 
-    "@zhivex-ai/harness": ["@zhivex-ai/harness@root:", {}],
+    "@zhivex-ai/harness": ["@zhivex-ai/harness@link:.", { "bin": { "zhivex-harness": "./dist/cli.js", "zhx": "./dist/zhx.js", "zhx-acp": "./dist/acp-cli.js" } }],
 
     "@zhivex-ai/meta": ["@zhivex-ai/meta@0.4.0", "", { "dependencies": { "@zhivex-ai/core": "^1.38.0", "zod": "^4.6.7" } }, "sha512-g/AsYPDqDW7yAFUlekdJbgjPokiVw089iqkhjYoiGd3PjvcA9vB9k5c4kZCNJZgNCM/4O7MOk5RESs+xB3HA0A=="],
 
