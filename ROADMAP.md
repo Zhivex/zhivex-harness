@@ -1,11 +1,11 @@
 # Zhivex Harness Roadmap
 
-- Status: published on npm as `latest`: Harness `1.8.0` and Code `0.5.0`.
-- Current publication date: 2026-11-19.
+- Status: published on npm as `latest`: Harness `1.8.2` and Code `0.5.1`.
+- Current publication date: 2026-12-08.
 
-Published npm `next` remains Harness `1.4.0-rc.8` and Code `0.3.0-rc.8`. `release-status.json` records Harness 1.8.0 and its release-bound certification.
+Published npm `next` remains Harness `1.4.0-rc.8` and Code `0.3.0-rc.8`. `release-status.json` records Harness 1.8.2 and its release-bound certification.
 
-## Published: 1.8.0 / Code 0.5.0
+## Published: 1.8.2 / Code 0.5.1
 
 Both packages were published from `3c376ec24828cb568426225ef78bf00918345e1f` after exact-main checks and protected artifact validation. Harness passed six-provider live certification and 42/42 representative cases; Code pins Harness 1.8.0 exactly and passed real registry installation before publication. Registry bytes, dist-tags and source-bound provenance were verified. See [publication evidence](https://github.com/Zhivex/zhivex-harness/blob/main/docs/reports/PUBLICATION_1_8_0_CODE_0_5_0.md). This release adds non-Git local folder support, governed tabular data and presentation exports, Core CLI consolidation, explicit approval mode enforcement, Qwen4 Max support, and moves Electron to `Zhivex/zhivex-app`.
 
@@ -145,7 +145,7 @@ The `0.6.0` dependency batch pins and overrides `@zhivex-ai/core@1.6.0`, retaini
 | `1.7.0` | Minor | Experimental profiled engine API; private Assistant integration; matched Code 0.4.3 | Published on npm as `latest` | M |
 | `1.8.0` | Minor | Unified CLI, local folder and governed export support, matched Code 0.5.0 | Published on npm as `latest` | M |
 | `1.8.1` | Patch | SQLite statement cache and incremental quota counter, kernel layering refactor, SDK core 1.41.2 alignment, matched Code 0.5.1 | Tagged; not published, superseded by 1.8.2 | S |
-| `1.8.2` | Patch | Preserve `link:.` lockfile entry to prevent Linux hardlink drift in representative evidence; matched Code 0.5.1 | Pending stable publication | S |
+| `1.8.2` | Patch | Preserve `link:.` lockfile entry to prevent Linux hardlink drift in representative evidence; matched Code 0.5.1 | Published on npm as `latest` | S |
 
 Relative size is for sequencing only; dates require a capacity decision.
 
