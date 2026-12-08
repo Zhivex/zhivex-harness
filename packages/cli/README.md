@@ -1,6 +1,6 @@
 # Zhivex Code
 
-Code `0.5.1` uses Harness `1.8.1`.
+Code `0.5.1` uses Harness `1.8.2`.
 
 The terminal product for [Zhivex Harness](https://github.com/Zhivex/zhivex-harness). Code is what you install and use. Harness is the governed, provider-portable runtime underneath: durable approvals and isolated execution.
 

@@ -6,6 +6,11 @@ The project follows Semantic Versioning. During `0.x`, minor releases may change
 
 ## Unreleased
 
+## 1.8.2 - 2026-12-08
+
+- Restore `@zhivex-ai/harness@link:.` in `bun.lock` and guard `workspace:check` against `@zhivex-ai/harness@root:` hardlinks on Linux so `evaluations/representative-assembly-matrix.json` retains `nlink === 1` during release evidence generation.
+- `v1.8.1` was tagged on `2494c04a86fa0d627b2e1b67d67085694c133221` (passed tarball validation, six-provider live certification, and 14/14 Meta representative cases in run `47965505457`) and was not published; `1.8.2` is the first npm release carrying the `1.8.1` changes below, paired with Code `0.5.1` pinned to `1.8.2`.
+
 ## 1.8.1 - 2026-12-07
 
 - Prepare patch Harness `1.8.1` paired with Code `0.5.1` pinned to `1.8.1` for npm `latest`; published `latest` remains `1.8.0` / `0.5.0` until release-bound certification and publication complete.

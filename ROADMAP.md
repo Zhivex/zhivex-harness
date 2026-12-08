@@ -144,7 +144,8 @@ The `0.6.0` dependency batch pins and overrides `@zhivex-ai/core@1.6.0`, retaini
 | `1.6.3` | Patch | SDK and dependency maintenance; matched Code 0.4.2 | Published on npm as `latest` | S |
 | `1.7.0` | Minor | Experimental profiled engine API; private Assistant integration; matched Code 0.4.3 | Published on npm as `latest` | M |
 | `1.8.0` | Minor | Unified CLI, local folder and governed export support, matched Code 0.5.0 | Published on npm as `latest` | M |
-| `1.8.1` | Patch | SQLite statement cache and incremental quota counter, kernel layering refactor, SDK core 1.41.2 alignment, matched Code 0.5.1 | Pending stable publication | S |
+| `1.8.1` | Patch | SQLite statement cache and incremental quota counter, kernel layering refactor, SDK core 1.41.2 alignment, matched Code 0.5.1 | Tagged; not published, superseded by 1.8.2 | S |
+| `1.8.2` | Patch | Preserve `link:.` lockfile entry to prevent Linux hardlink drift in representative evidence; matched Code 0.5.1 | Pending stable publication | S |
 
 Relative size is for sequencing only; dates require a capacity decision.
 
