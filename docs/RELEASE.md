@@ -1,10 +1,10 @@
 # Release process
 
-## Published minor: 1.8.0
+## Published patch: 1.8.2
 
-`@zhivex-ai/harness@1.8.0` is the latest public npm release, published and verified on 2026-11-19. Annotated `v1.8.0` resolves to `3c376ec24828cb568426225ef78bf00918345e1f`. The [protected Harness workflow](https://github.com/Zhivex/zhivex-harness/actions/runs/44594249378) passed exact-artifact validation, mandatory OCI, all six-provider live gates and 42/42 representative cases before publishing. Registry bytes, `latest` and SLSA source/workflow provenance were verified.
+`@zhivex-ai/harness@1.8.2` is the latest public npm release, published and verified on 2026-12-08. Annotated `v1.8.2` resolves to `49b38f6bbc5e6ec73796da448b5c1a357ec437e5`. The [protected Harness workflow](https://github.com/Zhivex/zhivex-harness/actions/runs/48059362150) passed exact-artifact validation, mandatory OCI, all six-provider live gates and 42/42 representative cases before publishing. Registry bytes, `latest` and SLSA source/workflow provenance were verified.
 
-Code `0.5.0`, pinned exactly to Harness `1.8.0`, was published and verified afterward in its [protected workflow](https://github.com/Zhivex/zhivex-harness/actions/runs/44633166910) from the same commit. `release-status.json` records the verified Harness publication. See [publication evidence](https://github.com/Zhivex/zhivex-harness/blob/main/docs/reports/PUBLICATION_1_8_0_CODE_0_5_0.md). Previous release: [Harness 1.7.0 / Code 0.4.3](https://github.com/Zhivex/zhivex-harness/blob/main/docs/reports/PUBLICATION_1_7_0_CODE_0_4_3.md).
+Code `0.5.1`, pinned exactly to Harness `1.8.2`, was published and verified afterward in its [protected workflow](https://github.com/Zhivex/zhivex-harness/actions/runs/48076090431) from the same commit. `release-status.json` records the verified Harness publication. See [publication evidence](https://github.com/Zhivex/zhivex-harness/blob/main/docs/reports/PUBLICATION_1_8_2_CODE_0_5_1.md). Previous release: [Harness 1.8.0 / Code 0.5.0](https://github.com/Zhivex/zhivex-harness/blob/main/docs/reports/PUBLICATION_1_8_0_CODE_0_5_0.md).
 
 ## Navigation
 

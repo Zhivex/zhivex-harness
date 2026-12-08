@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "kind": "verified-coordinated-publication",
+  "sourceCommit": "49b38f6bbc5e6ec73796da448b5c1a357ec437e5",
+  "verifiedAt": "2026-12-08T14:50:23Z",
+  "releases": [
+    {
+      "name": "@zhivex-ai/harness",
+      "version": "1.8.2",
+      "latest": "1.8.2",
+      "next": "1.4.0-rc.8",
+      "publishedAt": "2026-12-08T13:29:30.282Z",
+      "integrity": "sha512-CXFweOG2c+3hHW2g07cK1ZfDNVnlgADDtkv/2UDwXIt5FkEqmU6GOJXTLEHbmfZ48wSaoff7srGmklCOJ1ouqQ==",
+      "engine": null,
+      "provenance": "https://slsa.dev/provenance/v1",
+      "registryMetadata": "https://registry.npmjs.org/@zhivex-ai%2Fharness/1.8.2",
+      "verifiedAt": "2026-12-08T14:50:23Z",
+      "tag": "v1.8.2",
+      "workflowRun": "https://github.com/Zhivex/zhivex-harness/actions/runs/48059362150",
+      "workflowConclusion": "success",
+      "workflowCompletedAt": "2026-12-08T14:36:00Z",
+      "retainedArtifact": "npm-release-49b38f6bbc5e6ec73796da448b5c1a357ec437e5"
+    },
+    {
+      "name": "@zhivex-ai/code",
+      "version": "0.5.1",
+      "latest": "0.5.1",
+      "next": "0.3.0-rc.8",
+      "publishedAt": "2026-12-08T14:38:31.770Z",
+      "integrity": "sha512-VdEdAB3urTdRDL1iwFW6BEXt3eARaUcwIAZbr9Q7DR8qKa91QRYuDkAy4rCPage8f92olYBDSu/5HL0zFpBoHA==",
+      "engine": "1.8.2",
+      "provenance": "https://slsa.dev/provenance/v1",
+      "registryMetadata": "https://registry.npmjs.org/@zhivex-ai%2Fcode/0.5.1",
+      "verifiedAt": "2026-12-08T14:50:23Z",
+      "tag": "code-v0.5.1",
+      "workflowRun": "https://github.com/Zhivex/zhivex-harness/actions/runs/48076090431",
+      "workflowConclusion": "success",
+      "workflowCompletedAt": "2026-12-08T14:38:58Z",
+      "retainedArtifact": "code-release-49b38f6bbc5e6ec73796da448b5c1a357ec437e5"
+    }
+  ],
+  "mergedPullRequests": [
+    "https://github.com/Zhivex/zhivex-harness/pull/291",
+    "https://github.com/Zhivex/zhivex-harness/pull/292",
+    "https://github.com/Zhivex/zhivex-harness/pull/293",
+    "https://github.com/Zhivex/zhivex-harness/pull/294",
+    "https://github.com/Zhivex/zhivex-harness/pull/296",
+    "https://github.com/Zhivex/zhivex-harness/pull/299",
+    "https://github.com/Zhivex/zhivex-harness/pull/300"
+  ],
+  "mainWorkflows": {
+    "ci": "https://github.com/Zhivex/zhivex-harness/actions/runs/48055881968",
+    "codeJourneys": "https://github.com/Zhivex/zhivex-harness/actions/runs/48055881938",
+    "assistant": "https://github.com/Zhivex/zhivex-harness/actions/runs/48055882035",
+    "codeql": "https://github.com/Zhivex/zhivex-harness/actions/runs/48055881986"
+  },
+  "liveCertification": {
+    "status": "passed",
+    "providers": [
+      "meta",
+      "qwen",
+      "openai",
+      "anthropic",
+      "gemini",
+      "vertex"
+    ],
+    "workflowRun": "https://github.com/Zhivex/zhivex-harness/actions/runs/48059362150"
+  },
+  "representativeMatrix": {
+    "passed": 42,
+    "failed": 0,
+    "omitted": 0,
+    "perProvider": {
+      "meta": 14,
+      "qwen": 14,
+      "openai": 14
+    },
+    "workflowRun": "https://github.com/Zhivex/zhivex-harness/actions/runs/48059362150"
+  }
+}

@@ -1,8 +1,8 @@
 # Code release procedure
 
-## Published minor: Code 0.5.0
+## Published patch: Code 0.5.1
 
-Code `0.5.0` is published and verified on npm `latest`, pinned exactly to Harness `1.8.0`. Annotated `code-v0.5.0` resolves to `3c376ec24828cb568426225ef78bf00918345e1f`, the same commit as `v1.8.0`. The [protected OIDC workflow](https://github.com/Zhivex/zhivex-harness/actions/runs/44633166910) passed real registry resolution of the verified Harness release and installed acceptance. Registry bytes, `latest` and source-bound provenance were verified. See [publication evidence](https://github.com/Zhivex/zhivex-harness/blob/main/docs/reports/PUBLICATION_1_8_0_CODE_0_5_0.md).
+Code `0.5.1` is published and verified on npm `latest`, pinned exactly to Harness `1.8.2`. Annotated `code-v0.5.1` resolves to `49b38f6bbc5e6ec73796da448b5c1a357ec437e5`, the same commit as `v1.8.2`. The [protected OIDC workflow](https://github.com/Zhivex/zhivex-harness/actions/runs/48076090431) passed real registry resolution of the verified Harness release and installed acceptance. Registry bytes, `latest` and source-bound provenance were verified. See [publication evidence](https://github.com/Zhivex/zhivex-harness/blob/main/docs/reports/PUBLICATION_1_8_2_CODE_0_5_1.md).
 
 npm `next` remains Code `0.3.0-rc.8` and Harness `1.4.0-rc.8`.
 

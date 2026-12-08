@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
   "package": "@zhivex-ai/harness",
-  "version": "1.8.0",
+  "version": "1.8.2",
   "status": "published",
   "channel": "latest",
-  "tag": "v1.8.0",
-  "sourceCommit": "3c376ec24828cb568426225ef78bf00918345e1f",
+  "tag": "v1.8.2",
+  "sourceCommit": "49b38f6bbc5e6ec73796da448b5c1a357ec437e5",
   "registry": "https://registry.npmjs.org/",
-  "registryIntegrity": "sha512-WlfNm5oT1VAfeCrE1TDACBOsDytcOSuKkV1bNGXtDm76jaR+n67Jndi5nnLmRtPLigQfXsoshxQN8jcYM8Whxg==",
+  "registryIntegrity": "sha512-CXFweOG2c+3hHW2g07cK1ZfDNVnlgADDtkv/2UDwXIt5FkEqmU6GOJXTLEHbmfZ48wSaoff7srGmklCOJ1ouqQ==",
   "provenance": "verified",
-  "publishedAt": "2026-11-19T22:45:06.485Z",
+  "publishedAt": "2026-12-08T13:29:30.282Z",
   "liveCertification": {
     "status": "certified",
     "base": "passed-release-bound-run",
@@ -17,7 +17,7 @@
     "routing": "passed-release-bound-run",
     "execution": "passed-release-bound-run",
     "remoteWorkflow": "passed",
-    "remoteWorkflowRun": "https://github.com/Zhivex/zhivex-harness/actions/runs/44594249378",
-    "observedAt": "2026-11-19T22:55:00Z"
+    "remoteWorkflowRun": "https://github.com/Zhivex/zhivex-harness/actions/runs/48059362150",
+    "observedAt": "2026-12-08T14:50:23Z"
   }
 }
