@@ -439,7 +439,7 @@
   },
   "devDependencies": {
     "@agentclientprotocol/sdk": "2.12.1",
-    "@modelcontextprotocol/server": "2.4.0",
+    "@modelcontextprotocol/server": "2.5.0",
     "@types/bun": "1.4.5",
     "@types/node": "^26.6.11",
     "typescript": "7.0.2",
