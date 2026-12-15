@@ -1,24 +1,46 @@
-import {requiresExplicitHostReview} from '../approvals/host-policy-identity.js';
+import { requiresExplicitHostReview } from "../approvals/host-policy-identity.js";
 import { terminalThemeCommand } from "./terminal/terminal-theme.js";
-import { runHarnessTask as runHarness } from '../compat/code-support.js';
+import {
+  runHarnessTask as runHarness,
+  publicAutoApproval,
+  readAutoApprovals,
+  readWorkspaceSnapshot,
+  revertAutoApproval,
+  reasoningEffortSchema,
+  USAGE_LEDGER_KEY,
+  createTaskTelemetry,
+  formatUsageLedger,
+  inspectUsageLedger,
+  estimateMessages,
+  persistHarnessTaskDraft,
+  TASK_SOURCE_KEY,
+  taskSources
+} from "../compat/code-support.js";
 import { approvalFileDiff } from "./terminal/file-diff.js";
 import { openAutoApproveController } from "./auto-approve-setup.js";
-import { publicAutoApproval, readAutoApprovals, readWorkspaceSnapshot, revertAutoApproval } from "../compat/code-support.js";
 import { handleConsoleCheckpoint } from "./console/console-checkpoints.js";
-import { CODE_TASK_KEY, codeTaskPrompt, freshCodeTaskBudgetRecap, freshCodeTaskRecap, keepCodeTask, prepareCodeTask, restoredCodeTask, recoverCodeTask, reviseCodeTask, type CodeTask } from "./console/console-task.js";
+import {
+  CODE_TASK_KEY,
+  codeTaskPrompt,
+  freshCodeTaskBudgetRecap,
+  freshCodeTaskRecap,
+  keepCodeTask,
+  prepareCodeTask,
+  restoredCodeTask,
+  recoverCodeTask,
+  reviseCodeTask,
+  type CodeTask
+} from "./console/console-task.js";
 import { consoleWorkspaceDiff } from "./console/console-diff.js";
 import { handleConsoleBudget } from "./console/console-pricing.js";
 import { consoleRunPolicyMetadata, restoreConsoleRunPolicy } from "./console/console-run-policy.js";
 import { ActivityHistory } from "./terminal/activity-history.js";
 import { chooseReasoning } from "./console/console-reasoning.js";
-import { reasoningEffortSchema } from "../compat/code-support.js";
 import { cliToolExecution } from "./tool-execution.js";
 import { terminalContinuationMessages } from "./terminal/terminal-continuation.js";
 import { consoleProgressGuard } from "./console/console-progress.js";
 import { consoleBudgetOptions, restoreConsoleOptions, formatConsoleBudget } from "./console/console-budget.js";
 import { CliCredentials, credentialModel } from "./cli-credentials.js";
-import { USAGE_LEDGER_KEY, createTaskTelemetry, formatUsageLedger, inspectUsageLedger, estimateMessages, persistHarnessTaskDraft, readHarnessTaskDraft } from "../compat/code-support.js";
-import { TASK_SOURCE_KEY, taskSources } from "../compat/code-support.js";
 import { TerminalMarkdown } from "./terminal/terminal-markdown.js";
 import { navigateConsole } from "./console/console-navigation.js";
 import { formatConsoleHelp } from "./console/console-commands.js";
@@ -29,19 +51,31 @@ import { formatConsoleOutcome, formatTurnBanner } from "./console/console-outcom
 import { checkpointRecovery } from "./console/console-recovery.js";
 import type { ConsoleComposerInput } from "./console/console-presentation.js";
 import { ConsoleAttachments, formatConsoleContext } from "./console/console-context.js";
-import { sanitizeTerminalText, terminalRunFailure } from "./terminal/terminal-ui.js";
+import { sanitizeTerminalText, terminalSupportsColor } from "./terminal/terminal-ui.js";
 import { randomUUID } from "node:crypto";
-import { type AgentApprovalResponse, type AgentRunOutput } from "@zhivex-ai/agents";
-import { DEFAULT_PROVIDER_REGISTRY, HARNESS_SUBAGENT_PROFILES, PROVIDERS, parseProvider, providerAvailability, providerDescriptor, resolveHarnessConfig, type HarnessSubagentProfile } from "../runtime/config.js";
+import type { AgentApprovalResponse, AgentRunOutput } from "@zhivex-ai/agents";
+import {
+  DEFAULT_PROVIDER_REGISTRY,
+  HARNESS_SUBAGENT_PROFILES,
+  PROVIDERS,
+  parseProvider,
+  providerAvailability,
+  providerDescriptor,
+  resolveHarnessConfig,
+  type HarnessSubagentProfile
+} from "../runtime/config.js";
 import { appendUserMessage, compactHarnessMessages, type ZhivexHarness } from "../runtime/harness.js";
-import { openHarnessPersistence } from "../persistence/operations.js";
 import { runHarnessReviewGroup } from "../runtime/orchestration.js";
 import { HARNESS_VERSION } from "../version.js";
-import { parseHarnessModelRoute, resolveHarnessModelRoutes, serializeHarnessModelRoutes, type HarnessModelRoute } from "../providers/routing.js";
-import { type CliSession } from "../persistence/sessions.js";
-import { terminalSupportsColor } from "./terminal/terminal-ui.js";
+import {
+  parseHarnessModelRoute,
+  resolveHarnessModelRoutes,
+  serializeHarnessModelRoutes,
+  type HarnessModelRoute
+} from "../providers/routing.js";
+import type { CliSession } from "../persistence/sessions.js";
 import { HarnessStateConflictError } from "../kernel/errors.js";
-import { type CliOptions } from "./arguments.js";
+import type { CliOptions } from "./arguments.js";
 import { openSessionStoreForConfig, sessionStatus } from "./session-management.js";
 import { resolvedRouting, withTemporaryHarnessProfiles } from "./routing.js";
 import {
@@ -51,13 +85,10 @@ import {
   readHarnessResumeRoutes
 } from "./resume-metadata.js";
 import { createConfiguredHarness } from "./configured-harness.js";
-import {
-  flushToolActivity,
-  approvalResponses,
-  streamSink,
-  terminalApprovalResolver,
-  terminalErrorMessage
-} from "./presentation.js";
+import { flushToolActivity, approvalResponses, streamSink, terminalApprovalResolver, terminalErrorMessage } from "./presentation.js";
+import { handleConsoleCompaction } from "./console/console-compaction.js";
+import { consoleRestoration } from "./console-restore.js";
+import { renderConsoleStatus, printConsoleLedger } from "./console-status.js";
 
 export const chat = async (options: CliOptions) => {
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
@@ -112,54 +143,7 @@ export const chat = async (options: CliOptions) => {
   let retainedResponses: NonNullable<AgentRunOutput["state"]["metadata"]>[string] = [];
 
   let persistenceHarness: ZhivexHarness | undefined;
-  const latestState = async (selected: CliSession) => {
-    const latest = selected.runs.at(-1);
-    if (!latest) return undefined;
-    const reusable = persistenceHarness &&
-      persistenceHarness.config.workspace === baseConfig.workspace &&
-      persistenceHarness.config.stateDirectory === baseConfig.stateDirectory &&
-      persistenceHarness.config.storeBackend === baseConfig.storeBackend &&
-      persistenceHarness.config.scope.tenantId === baseConfig.scope.tenantId &&
-      persistenceHarness.config.scope.userId === baseConfig.scope.userId &&
-      persistenceHarness.config.scope.namespace === baseConfig.scope.namespace
-      ? persistenceHarness : undefined;
-    const persistence = reusable ? undefined : await openHarnessPersistence(baseConfig);
-    try {
-      const state = await (reusable?.store ?? persistence!.store).load(latest.runId, baseConfig.scope);
-      if (!state && latest.status === 'failed') {
-        process.stderr.write(`Run ${sanitizeTerminalText(latest.runId)} has no durable checkpoint. Inspect the admission error; no effects are retried automatically. Use /new for a fresh conversation.\n`);
-        return undefined;
-      }
-      if (!state) throw new HarnessStateConflictError(`Run ${latest.runId} referenced by session ${selected.sessionId} was not found.`);
-      return state;
-    } finally {
-      persistence?.close();
-    }
-  };
-
-  const restorableState = async (selected: CliSession) => {
-    const latest = await latestState(selected);
-    if (latest || selected.runs.at(-1)?.status !== "failed") return latest;
-    // Failed admission can precede a new run checkpoint. Preserve the task's
-    // prior durable identity and context; the failed session entry stays failed.
-    const persistence = await openHarnessPersistence(baseConfig);
-    try {
-      for (const run of selected.runs.slice(0, -1).reverse()) {
-        const state = await persistence.store.load(run.runId, baseConfig.scope);
-        if (state) return restoredCodeTask(state) ? state : undefined;
-      }
-      return undefined;
-    } finally { persistence.close(); }
-  };
-
-  const sessionTaskDraft = async (selected: CliSession) => {
-    const persistence = await openHarnessPersistence(baseConfig);
-    try {
-      const draft = await readHarnessTaskDraft(persistence.store, baseConfig.scope, selected.sessionId);
-      return draft === undefined ? undefined : restoredCodeTask({ metadata: { [CODE_TASK_KEY]: JSON.parse(JSON.stringify(draft)) } });
-    } finally { persistence.close(); }
-  };
-
+  const { latestState, restorableState, sessionTaskDraft } = consoleRestoration(baseConfig, () => persistenceHarness);
   let harness: ZhivexHarness;
   try {
     const restored = await restorableState(session);
@@ -427,25 +411,11 @@ export const chat = async (options: CliOptions) => {
     const current = await refreshSession();
     const latest = current.runs.at(-1);
     const failedState = latest?.status === "failed" ? await latestState(current) : undefined;
-    const routeText = routes.size === 0
-      ? "default"
-      : [...routes.values()].map((route) => `${route.profile}=${route.provider}:${route.model}`).join(", ");
-    const cap = runtimeOptions.usageLimitUsd ?? "none";
-    return `session ${current.sessionId} · ${harness.config.provider}/${harness.config.model}` +
-      ` · steps ${harness.config.maxSteps} · approvals ${options.approvalMode ?? (options.yes ? "auto" : "ask")} · ${messages.length} messages · routes ${routeText}` +
-      `${latest ? ` · last ${latest.runId} (${latest.status})` : ""}` +
-      `\nCredential: ${credentials.store.source(harness.config.provider)}. Account access is not checked until your first task.` +
-      `\nContext ~${contextTokens} retained tokens. Estimates cover retained messages only; they exclude request instructions and tools. Costs are estimates, not invoices.` +
-      `\nNext run cap ${cap}.` +
-      (failedState ? `\nLast failure: ${terminalRunFailure(failedState.error)} (${failedState.currentStep}/${failedState.maxSteps} steps).` : "") +
-      "\nWhile working: type a draft, Enter queues the next task, Up recalls the last queued task. Ctrl+C stops and clears the queue.";
+    return renderConsoleStatus(current, failedState, routes, harness, options, runtimeOptions, messages, credentials, contextTokens);
   };
 
   const writeUsageLedger = (metadata: AgentRunOutput["state"]["metadata"] | undefined) => {
-    const summary = inspectUsageLedger(metadata?.[USAGE_LEDGER_KEY]);
-    if (typeof summary?.limitUsd === "number" || typeof runtimeOptions.usageLimitUsd === "number") {
-      process.stderr.write(formatUsageLedger(metadata?.[USAGE_LEDGER_KEY]) + "\n");
-    }
+    printConsoleLedger(metadata, runtimeOptions);
   };
 
   const approvalPolicy = options.approvalMode === "restricted"
@@ -1095,4 +1065,3 @@ export const chat = async (options: CliOptions) => {
     credentials.store.clear();
   }
 };
-import { handleConsoleCompaction } from "./console/console-compaction.js";

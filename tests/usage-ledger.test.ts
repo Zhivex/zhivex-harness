@@ -230,3 +230,19 @@ test("parallel explicit large caps cannot oversubscribe the shared monetary rese
   });
   expect(ledger.summary("explicit-parallel")).toMatchObject({ calls: 1, usageComplete: true });
 });
+
+test("monetary reservations require an explicit Qwen cap or Chat route", async () => {
+  const {ledger} = await fixture({limitUsd: 1, pricing: {
+    ...pricing, prices: [{...pricing.prices[0]!, provider: "qwen"}]
+  }});
+  await ledger.run("routes", async () => {
+    for (const apiMode of ["auto", "responses"]) {
+      await expect(ledger.model(model("qwen")).generate({
+        messages: input.messages, providerOptions: {apiMode}, reasoning: {budgetTokens: 128}
+      })).rejects.toThrow("USAGE_OUTPUT_CAP_UNAVAILABLE");
+    }
+    await ledger.model(model("qwen")).generate({messages: input.messages, providerOptions: {apiMode: "chat"}});
+    await ledger.model(model("qwen")).generate({messages: input.messages, providerOptions: {apiMode: "auto"}, maxTokens: 512});
+  });
+  expect(ledger.summary("routes")).toMatchObject({calls: 2, inputTokens: 20, outputTokens: 10, usageComplete: true});
+});

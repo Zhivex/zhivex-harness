@@ -1,17 +1,14 @@
 # Engine API and Code integration
 
-The terminal-independent package entrypoints shipped in Harness 1.3.0 and remain
-in Harness 1.6.3, published on npm `latest`. They are not present in Harness 1.2.0.
-The protected workflow validated the exact stable tarball, live gates and
-registry integrity/provenance; local candidate smoke remains contributor evidence. Do not install registry 1.2.0 and
-expect the new entrypoints to exist.
+The terminal-independent entrypoints shipped in Harness 1.3.0. Desktop
+compatibility is tested against its exact package pin, currently 1.8.2.
+The [compatibility gate](ARCHITECTURE.md#desktop-compatibility-gate) uses installed artifacts.
 
 ## Entry points
 
-The current source candidate adds experimental `createProfiledHarness`,
+The experimental profiled APIs include `createProfiledHarness`,
 `CreateProfiledHarnessOptions`, `HarnessAgentProfile`, `harnessAgentProfileSchema`
-and `GENERAL_ASSISTANT_PROFILE` to `/engine`. These are not in the published
-1.6.3 artifact. The existing stable constructor and coding defaults are unchanged.
+and `GENERAL_ASSISTANT_PROFILE` on `/engine`.
 See [Assistant profiles and persistent host](https://github.com/Zhivex/zhivex-harness/blob/main/docs/ASSISTANT_HOST.md) for contracts and
 local-candidate setup.
 
@@ -26,6 +23,11 @@ local-candidate setup.
 | `@zhivex-ai/harness/models` | Beta catalog schemas, bundled metadata, model selection and display helpers; no host loading | Browser or Node |
 | `@zhivex-ai/harness/mcp/stdio/v1` | Experimental host admission, isolated MCP sessions, recovery and reconciliation; see [host flow](MCP_STDIO.md) | Node or Bun |
 | `@zhivex-ai/harness/audit` | Experimental audit pack export and HMAC verification; see [audit pack](AUDIT_PACK.md) | Node |
+| `@zhivex-ai/harness/application` | Shared application host, Code projects, review and delivery | Node |
+| `@zhivex-ai/harness/application/client` | Bound clients and coordinator discovery | Node |
+| `@zhivex-ai/harness/application/protocol` | Projection types for UI and hosts | Browser or Node |
+| `@zhivex-ai/harness/assistant/managed/setup` | Managed Assistant setup | Node |
+| `@zhivex-ai/harness/desktop/v1/providers` | Desktop provider integration | Node |
 | `@zhivex-ai/harness/desktop/v1/state` | Versioned host-only snapshot, validation, safe-file-read and lease handoff operations for Desktop updates | Node |
 
 [`contracts/engine-api.json`](../contracts/engine-api.json) enumerates every named

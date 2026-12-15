@@ -27,7 +27,15 @@ test('Code project registry isolates conversations, deduplicates canonical folde
     expect(created.ok).toBe(true);
     await projects.open(root + '/alias', 'connection'); expect(projects.state().projects).toHaveLength(1);
     expect(projects.state().projects[0]?.workspace).toBe(await realpath(root + '/a'));
-    failSave = true; await expect(projects.open(root + '/b', 'connection')).rejects.toThrow('SAVE_FAILED'); failSave = false;
+    failSave = true;
+    const firstHost = projects.currentHost();
+    const failed = projects.open(root + '/b', 'connection');
+    expect(projects.currentHost()).toBeUndefined();
+    expect(projects.state()).toMatchObject({active: first, ready: false});
+    await expect(failed).rejects.toThrow('SAVE_FAILED');
+    expect(projects.currentHost()).toBe(firstHost);
+    expect(projects.state().ready).toBe(true);
+    failSave = false;
     expect(projects.state().active).toBe(first); expect((await client.command({method: 'session.list'})).ok).toBe(true);
     await expect(projects.open(root + '/b', 'missing')).rejects.toThrow('CODE_CONNECTION_NOT_FOUND');
     await projects.open(root + '/b', 'connection');

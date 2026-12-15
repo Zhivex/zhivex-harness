@@ -1,6 +1,7 @@
+import { resolveProviderCapabilities } from "../providers/request-capabilities.js";
 import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
-import type { GenerateResult, LanguageModelMiddleware, ModelGenerateInput, ModelMessage, StreamEvent, TokenUsage, ToolCall, ToolSet } from "@zhivex-ai/core";
+import type { GenerateResult, LanguageModel, LanguageModelMiddleware, ModelGenerateInput, ModelMessage, StreamEvent, TokenUsage, ToolCall, ToolSet } from "@zhivex-ai/core";
 import { createRedactionPolicy } from "@zhivex-ai/agents";
 import { harnessExecutionSession } from "../execution/execution-environment.js";
 import { taskSources } from "../context/task-memory.js";
@@ -139,7 +140,7 @@ export const createRepairController = (metadata: Record<string, unknown>, oci: b
       } finally { if (context?.metadata) context.metadata[REPAIR_CONTROLLER_KEY] = snapshot(); }
     } }];
   }));
-  const prepare = (input: ModelGenerateInput, provider: string): ToolCall | undefined => {
+  const prepare = (input: ModelGenerateInput, model: LanguageModel): ToolCall | undefined => {
     input.abortSignal?.throwIfAborted();
     const sources = taskSources(metadata);
     const latest = sources.at(-1);
@@ -170,13 +171,13 @@ export const createRepairController = (metadata: Record<string, unknown>, oci: b
     }
     if (state.phase === "incomplete") throw new Error("REPAIR_INCOMPLETE: authorization or verification is missing.");
     if (pending() && state.verificationFailures > 2) throw new Error("REPAIR_VERIFICATION_RETRIES_EXHAUSTED");
+    const capabilities = resolveProviderCapabilities(model, input);
     if (state.planRequired && !state.verifier) {
       if (state.verifierRequests >= 2) throw new Error("REPAIR_PLAN_MISSING: register a concrete verifier before editing.");
       if (!input.tools?.repair_plan) throw new Error("REPAIR_VERIFIER_UNAVAILABLE");
       state.verifierRequests++;
       input.tools = Object.fromEntries(Object.entries(input.tools).filter(([name]) => ["repair_plan", "read_task"].includes(name)));
-      const supported = provider !== "qwen" || input.reasoning?.effort === "none" || input.providerOptions?.enable_thinking === false;
-      input.toolChoice = supported ? { type: "tool", toolName: "repair_plan" } : "auto";
+      input.toolChoice = capabilities.namedToolChoice ? { type: "tool", toolName: "repair_plan" } : "auto";
       return;
     }
     if (!pending()) {
@@ -184,8 +185,7 @@ export const createRepairController = (metadata: Record<string, unknown>, oci: b
       // Request progress rather than accepting a premature final answer. The
       // checkpoint gate still rejects completion if the provider ignores this.
       if (completionPending()) {
-        const supported = provider !== "qwen" || input.reasoning?.effort === "none" || input.providerOptions?.enable_thinking === false;
-        input.toolChoice = supported ? "required" : "auto";
+        input.toolChoice = capabilities.requiredToolChoice ? "required" : "auto";
       }
       return;
     }
@@ -198,16 +198,14 @@ export const createRepairController = (metadata: Record<string, unknown>, oci: b
       // A final answer cannot discharge an outstanding verification obligation.
       // Ask for a diagnostic/repair action while ordinary tool and token limits
       // still bound recovery. Providers with thinking restrictions retain auto.
-      const requiredChoiceSupported = provider !== "qwen" || input.reasoning?.effort === "none" || input.providerOptions?.enable_thinking === false;
-      input.toolChoice = requiredChoiceSupported ? "required" : "auto";
+      input.toolChoice = capabilities.requiredToolChoice ? "required" : "auto";
     }
     if (state.phase !== "recover") {
       if (++state.verifierRequests > 2) throw new Error("REPAIR_VERIFIER_MISSING: candidate retained without verification.");
       const required = oci ? "repair_plan" : "run_check";
       if (!input.tools?.[required]) throw new Error("REPAIR_VERIFIER_UNAVAILABLE");
       input.tools = Object.fromEntries(Object.entries(input.tools).filter(([name]) => [required, "read_task"].includes(name)));
-      const namedChoiceSupported = provider !== "qwen" || input.reasoning?.effort === "none" || input.providerOptions?.enable_thinking === false;
-      input.toolChoice = namedChoiceSupported ? { type: "tool", toolName: required } : "auto";
+      input.toolChoice = capabilities.namedToolChoice ? { type: "tool", toolName: required } : "auto";
     }
   };
   const synthetic = (call: ToolCall): GenerateResult => ({ message: { role: "assistant", parts: [{ type: "tool-call", toolCall: call }] },
@@ -224,7 +222,7 @@ export const createRepairController = (metadata: Record<string, unknown>, oci: b
   const middleware: LanguageModelMiddleware = {
     name: "harness-repair-controller-v1",
     async wrapGenerate(context, next) {
-      const call = prepare(context.input, context.model.provider);
+      const call = prepare(context.input, context.model);
       if (call) return synthetic(call);
       const result = await next();
       const messages = result.messages ?? (result.message ? [result.message] : []);
@@ -239,7 +237,7 @@ export const createRepairController = (metadata: Record<string, unknown>, oci: b
         finishReason: "tool-calls", providerFinishReason: "harness-completion-reminder" };
     },
     async wrapStream(context, next) {
-      const call = prepare(context.input, context.model.provider);
+      const call = prepare(context.input, context.model);
       if (!call) {
         const stream = await next();
         return (async function* (): AsyncIterable<StreamEvent> {

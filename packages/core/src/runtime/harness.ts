@@ -5,7 +5,7 @@ import { harnessAgentProfileSchema, type HarnessAgentProfile } from "./agent-pro
 import { inspectDelegatedResults, delegationAcceptanceStore } from './delegation-result.js';
 import { resolveMcpHostSession, closeMcpHostSession } from '../integrations/mcp-host-session.js';
 import { withReasoningEffort } from "../providers/reasoning.js";
-import { qwenLocalContext } from "../providers/qwen-context.js";
+import { withProviderHistory } from "../providers/run-adapter.js";
 import { normalizeDelegationContracts, delegationFingerprint, withDelegationContracts } from "./delegation-contracts.js";
 import { assembleHarnessTools } from "../tools/tool-registry.js";
 import { UsageLedger } from "./usage-ledger.js";
@@ -28,7 +28,7 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import { Agent, applySafetyPolicyToAgent, createProductionSafetyPolicy, tool, type LanguageModel, type ToolSet } from "@zhivex-ai/agents";
 import { createProductionTraceCollector, type AgentTelemetryObserver } from "@zhivex-ai/agents/ops";
-import { wrapLanguageModel, serializeJsonValue, toToolSet, type ModelMessage } from "@zhivex-ai/core";
+import { serializeJsonValue, toToolSet, type ModelMessage } from "@zhivex-ai/core";
 import { createProviderModel, DEFAULT_PROVIDER_REGISTRY, resolveHarnessConfig } from "./config.js";
 import { assertHarnessModelCapabilities, inspectHarnessModelCapabilities, type HarnessModelCapabilityReport } from "../providers/capabilities.js";
 import { Workspace } from "../workspace/workspace.js";
@@ -164,7 +164,7 @@ const createHarnessOwned = async (options: CreateHarnessOptions, agentProfile?: 
     options.providerRegistry
   );
   model = withReasoningEffort(model, config.reasoningEffort);
-  if (model.provider === "qwen") model = wrapLanguageModel(model, [qwenLocalContext]);
+  model = withProviderHistory(model);
   let compactionModel = config.compaction.model ? options.compactionModelInstance ?? createProviderModel(
     config.compaction.model, options.env ?? process.env, options.providerRegistry) : undefined;
   const capabilityRequirements = [...new Set([

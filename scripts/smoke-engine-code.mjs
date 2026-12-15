@@ -13,7 +13,8 @@ import { fileURLToPath } from 'node:url';
 const [harnessInput, codeInput, selected = 'npm,pnpm,yarn,bun'] = process.argv.slice(2);
 assert(harnessInput && codeInput, 'Provide built Harness and Code tarballs');
 const tarballs = [harnessInput, codeInput].map(p => path.resolve(p));
-const root = await mkdtemp(path.join(os.tmpdir(), 'harness-code-consumers-'));
+// Node canonicalizes import.meta.url but keeps symlinks in argv[1] on macOS.
+const root = await realpath(await mkdtemp(path.join(os.tmpdir(), 'harness-code-consumers-')));
 const report = { runtime: { node: process.version, platform: process.platform, arch: process.arch }, artifacts: await Promise.all(tarballs.map(async file => ({ file,
   sha256: createHash('sha256').update(await readFile(file)).digest('hex') }))), consumers: [] };
 const run = (command, args, cwd, env, allowFailure = false) => new Promise((resolve, reject) => {
@@ -121,7 +122,7 @@ const providerEnv = { ...nodeEnv, OPENAI_API_KEY: 'installed-fixture-only' };
       await run(process.execPath, [imports], consumer, nodeEnv);
       const fixture = path.join(consumer, 'engine.mjs');
       await copyFile(fileURLToPath(new URL('./installed-engine-consumer.mjs', import.meta.url)), fixture);
-      for (const phase of ['create', 'resume', 'cancel']) await run(process.execPath, [fixture, phase], consumer, nodeEnv);
+      for (const phase of ['standalone', 'create', 'resume', 'cancel']) await run(process.execPath, [fixture, phase], consumer, nodeEnv);
       const providerFixture = path.join(consumer, 'provider.mjs');
       await copyFile(fileURLToPath(new URL('./installed-provider-fixture.mjs', import.meta.url)), providerFixture);
       const metaFixture = path.join(consumer, 'meta-usage.mjs');
@@ -159,7 +160,7 @@ const providerEnv = { ...nodeEnv, OPENAI_API_KEY: 'installed-fixture-only' };
       await copyFile(fileURLToPath(new URL('./installed-memory-consumer.mjs', import.meta.url)), memoryFixture);
       await run(process.execPath, [memoryFixture], consumer, nodeEnv);
       console.error(`${manager} installed consumer passed`);
-      row.status = 'passed'; row.checks = ['ordered-local-install', 'manager-bin-launchers', 'disjoint-bin-ownership', 'imports', 'no-bun-in-path', 'approval-before-write', 'cross-process-durable-resume', 'cancel-persisted', 'cli-help', 'cli-execution', 'cli-durable-cancellation', 'offline-project-memory-journeys', 'meta-0.4.0-raw-and-cli-usage'];
+      row.status = 'passed'; row.checks = ['ordered-local-install', 'manager-bin-launchers', 'disjoint-bin-ownership', 'imports', 'no-bun-in-path', 'standalone-profiled-engine', 'approval-before-write', 'cross-process-durable-resume', 'cancel-persisted', 'cli-help', 'cli-execution', 'cli-durable-cancellation', 'offline-project-memory-journeys', 'meta-0.4.0-raw-and-cli-usage'];
     } catch (error) { row.error = String(error); console.error(`${manager} failed: ${row.error}`); }
   }
 console.log(JSON.stringify(report, null, 2));

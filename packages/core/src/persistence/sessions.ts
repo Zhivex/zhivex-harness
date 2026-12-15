@@ -1,429 +1,59 @@
-import { createHash, randomUUID } from "node:crypto";
-import { chmod, lstat, mkdir, open, realpath, stat } from "node:fs/promises";
+import { chmod, lstat, realpath, stat } from "node:fs/promises";
 import path from "node:path";
-
-import { createRedactionPolicy } from "@zhivex-ai/agents";
-import type { AgentStoreScope } from "@zhivex-ai/agents/ops";
-
 import { SqliteDatabase } from "./sqlite-database.js";
-import { protectStateFromGit } from "./state-gitignore.js";
-import { validateStateDirectory } from "./state-directory.js";
 import { HarnessConfigError, HarnessStateConflictError, HarnessWorkspaceError } from "../kernel/errors.js";
+import {
+  HARNESS_SESSION_SCHEMA_VERSION,
+  type OpenSessionStoreOptions,
+  type CliSessionStore,
+  type SessionRow,
+  type RunRow,
+  type CountRow
+} from "./session-contracts.js";
+import { ensureSessionUsageCounter, createSessionTransaction } from "./session-transactions.js";
+import {
+  DEFAULT_RETENTION_MS,
+  DEFAULT_MAX_SESSIONS,
+  DEFAULT_MAX_RUNS,
+  DEFAULT_MAX_METADATA_BYTES,
+  DEFAULT_MAX_INDEX_BYTES,
+  MAX_LIST_LIMIT,
+  STATUS_TRANSITIONS,
+  boundedInteger,
+  assertTimestamp,
+  assertIdentifier,
+  normalizeTitle,
+  normalizeScope,
+  stableKey,
+  sessionId,
+  ensurePrivateDatabase,
+  toRunReference,
+  metadataSize,
+  isTerminal
+} from "./session-validation.js";
+import { sessionQueries } from "./session-queries.js";
+import { sessionRetention } from "./session-retention.js";
 
-export const HARNESS_SESSION_INDEX_FILE = "operations.sqlite";
-export const HARNESS_SESSION_SCHEMA_VERSION = 1 as const;
-
-export const SESSION_RUN_STATUSES = [
-  "created",
-  "running",
-  "waiting_approval",
-  "cancel_requested",
-  "completed",
-  "failed",
-  "cancelled",
-  "timed_out"
-] as const;
-
-export const TERMINAL_SESSION_RUN_STATUSES = [
-  "completed",
-  "failed",
-  "cancelled",
-  "timed_out"
-] as const;
-
-export type SessionRunStatus = (typeof SESSION_RUN_STATUSES)[number];
-
-export interface SessionRunReference {
-  turnId: string;
-  sourceTurnId?: string;
-  sequence: number;
-  runId: string;
-  provider: string;
-  model: string;
-  role?: string;
-  status: SessionRunStatus;
-  createdAt: number;
-  updatedAt: number;
-  completedAt?: number;
-}
-
-export interface CliSession {
-  schemaVersion: typeof HARNESS_SESSION_SCHEMA_VERSION;
-  sessionId: string;
-  workspaceKey: string;
-  scopeKey: string;
-  title?: string;
-  parentSessionId?: string;
-  forkedFromTurnId?: string;
-  revision: number;
-  createdAt: number;
-  updatedAt: number;
-  archivedAt?: number;
-  deletedAt?: number;
-  runs: SessionRunReference[];
-}
-
-export interface CliSessionSummary extends Omit<CliSession, "runs"> {
-  runCount: number;
-  latestRun?: SessionRunReference;
-}
-
-export interface CreateSessionInput {
-  /** A short operator-facing label. It is redacted before persistence and must not contain a prompt. */
-  title?: string;
-  initialRun?: AppendSessionRunInput;
-}
-
-export interface AppendSessionRunInput {
-  runId: string;
-  provider: string;
-  model: string;
-  role?: string;
-  status?: SessionRunStatus;
-  createdAt?: number;
-}
-
-export interface UpdateSessionRunInput {
-  status: SessionRunStatus;
-  updatedAt?: number;
-  completedAt?: number;
-  expectedSessionRevision?: number;
-}
-
-export interface UpdateSessionInput {
-  title?: string | null;
-  archived?: boolean;
-  expectedRevision?: number;
-}
-
-export interface ListSessionsQuery {
-  /** Literal case-insensitive substring of the title or session ID, before limiting. */
-  search?: string;
-  limit?: number;
-  includeArchived?: boolean;
-  includeDeleted?: boolean;
-}
-
-export interface ForkSessionInput {
-  atTurnId?: string;
-  title?: string;
-  expectedRevision?: number;
-}
-
-export interface SessionRetentionResult {
-  before: number;
-  deletedSessions: number;
-}
-
-export interface OpenSessionStoreOptions {
-  workspace: string;
-  stateDirectory: string;
-  scope: AgentStoreScope;
-  retentionMs?: number;
-  maxSessionsPerWorkspace?: number;
-  maxRunsPerSession?: number;
-  maxMetadataBytes?: number;
-  maxIndexBytes?: number;
-  busyTimeoutMs?: number;
-  now?: () => number;
-}
-
-export interface CliSessionStore {
-  readonly databasePath: string;
-  readonly workspaceKey: string;
-  readonly scopeKey: string;
-  create(input?: CreateSessionInput): Promise<CliSession>;
-  get(sessionId: string, options?: { includeDeleted?: boolean }): Promise<CliSession | undefined>;
-  list(query?: ListSessionsQuery): Promise<CliSessionSummary[]>;
-  latest(options?: { includeArchived?: boolean }): Promise<CliSession | undefined>;
-  update(sessionId: string, input: UpdateSessionInput): Promise<CliSession>;
-  rename(sessionId: string, title: string, options?: { expectedRevision?: number }): Promise<CliSession>;
-  appendRun(
-    sessionId: string,
-    input: AppendSessionRunInput,
-    options?: { expectedRevision?: number }
-  ): Promise<CliSession>;
-  updateRun(sessionId: string, runId: string, input: UpdateSessionRunInput): Promise<CliSession>;
-  fork(sessionId: string, input?: ForkSessionInput): Promise<CliSession>;
-  archive(sessionId: string, options?: { expectedRevision?: number }): Promise<CliSession>;
-  delete(sessionId: string, options?: { expectedRevision?: number }): Promise<CliSession>;
-  prune(options?: { before?: number }): Promise<SessionRetentionResult>;
-  close(): void;
-}
-
-interface SessionRow {
-  session_id: string;
-  title: string | null;
-  parent_session_id: string | null;
-  forked_from_turn_id: string | null;
-  revision: number;
-  activity_seq: number;
-  created_at: number;
-  updated_at: number;
-  archived_at: number | null;
-  deleted_at: number | null;
-}
-
-interface RunRow {
-  turn_id: string;
-  source_turn_id: string | null;
-  ordinal: number;
-  run_id: string;
-  provider: string;
-  model: string;
-  role: string | null;
-  status: SessionRunStatus;
-  created_at: number;
-  updated_at: number;
-  completed_at: number | null;
-}
-
-interface CountRow {
-  count: number;
-}
-
-interface SizeRow {
-  size: number;
-}
-
-/**
- * Per workspace/scope metadata byte counter, maintained by SQLite triggers so
- * every writer (this store, state restore, older engines sharing the file)
- * keeps it current. Additive: older engines ignore the table and the schema
- * version is unchanged. A run deleted by the session cascade is already
- * covered by the session's BEFORE DELETE trigger; its own AFTER DELETE trigger
- * then finds no parent and is a no-op.
- */
-const SESSION_USAGE_SQL = `
-  CREATE TABLE IF NOT EXISTS zhivex_cli_session_usage (
-    workspace_key TEXT NOT NULL,
-    scope_key TEXT NOT NULL,
-    bytes INTEGER NOT NULL,
-    PRIMARY KEY (workspace_key, scope_key)
-  );
-  CREATE TRIGGER IF NOT EXISTS zhivex_cli_sessions_usage_insert
-  AFTER INSERT ON zhivex_cli_sessions BEGIN
-    INSERT INTO zhivex_cli_session_usage (workspace_key, scope_key, bytes)
-    VALUES (NEW.workspace_key, NEW.scope_key, NEW.metadata_bytes)
-    ON CONFLICT (workspace_key, scope_key) DO UPDATE SET bytes = bytes + excluded.bytes;
-  END;
-  CREATE TRIGGER IF NOT EXISTS zhivex_cli_sessions_usage_update
-  AFTER UPDATE OF metadata_bytes, workspace_key, scope_key ON zhivex_cli_sessions BEGIN
-    UPDATE zhivex_cli_session_usage
-      SET bytes = bytes - OLD.metadata_bytes - CASE
-        WHEN OLD.workspace_key IS NEW.workspace_key AND OLD.scope_key IS NEW.scope_key THEN 0
-        ELSE COALESCE((SELECT SUM(metadata_bytes) FROM zhivex_cli_session_runs WHERE session_id = NEW.session_id), 0) END
-      WHERE workspace_key = OLD.workspace_key AND scope_key = OLD.scope_key;
-    INSERT INTO zhivex_cli_session_usage (workspace_key, scope_key, bytes)
-    VALUES (NEW.workspace_key, NEW.scope_key, NEW.metadata_bytes + CASE
-        WHEN OLD.workspace_key IS NEW.workspace_key AND OLD.scope_key IS NEW.scope_key THEN 0
-        ELSE COALESCE((SELECT SUM(metadata_bytes) FROM zhivex_cli_session_runs WHERE session_id = NEW.session_id), 0) END)
-    ON CONFLICT (workspace_key, scope_key) DO UPDATE SET bytes = bytes + excluded.bytes;
-  END;
-  CREATE TRIGGER IF NOT EXISTS zhivex_cli_sessions_usage_delete
-  BEFORE DELETE ON zhivex_cli_sessions BEGIN
-    UPDATE zhivex_cli_session_usage
-      SET bytes = bytes - OLD.metadata_bytes
-        - COALESCE((SELECT SUM(metadata_bytes) FROM zhivex_cli_session_runs WHERE session_id = OLD.session_id), 0)
-      WHERE workspace_key = OLD.workspace_key AND scope_key = OLD.scope_key;
-  END;
-  CREATE TRIGGER IF NOT EXISTS zhivex_cli_session_runs_usage_insert
-  AFTER INSERT ON zhivex_cli_session_runs BEGIN
-    UPDATE zhivex_cli_session_usage SET bytes = bytes + NEW.metadata_bytes
-      WHERE (workspace_key, scope_key) =
-        (SELECT workspace_key, scope_key FROM zhivex_cli_sessions WHERE session_id = NEW.session_id);
-  END;
-  CREATE TRIGGER IF NOT EXISTS zhivex_cli_session_runs_usage_update
-  AFTER UPDATE OF metadata_bytes, session_id ON zhivex_cli_session_runs BEGIN
-    UPDATE zhivex_cli_session_usage SET bytes = bytes - OLD.metadata_bytes
-      WHERE (workspace_key, scope_key) =
-        (SELECT workspace_key, scope_key FROM zhivex_cli_sessions WHERE session_id = OLD.session_id);
-    UPDATE zhivex_cli_session_usage SET bytes = bytes + NEW.metadata_bytes
-      WHERE (workspace_key, scope_key) =
-        (SELECT workspace_key, scope_key FROM zhivex_cli_sessions WHERE session_id = NEW.session_id);
-  END;
-  CREATE TRIGGER IF NOT EXISTS zhivex_cli_session_runs_usage_delete
-  AFTER DELETE ON zhivex_cli_session_runs BEGIN
-    UPDATE zhivex_cli_session_usage SET bytes = bytes - OLD.metadata_bytes
-      WHERE (workspace_key, scope_key) =
-        (SELECT workspace_key, scope_key FROM zhivex_cli_sessions WHERE session_id = OLD.session_id);
-  END;
-`;
-
-/** Creates the counter and, the first time only, backfills it in the same write transaction. */
-const ensureSessionUsageCounter = (database: SqliteDatabase) => {
-  database.exec("BEGIN IMMEDIATE");
-  try {
-    const existed = database.query<{ name: string }, []>(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'zhivex_cli_session_usage'"
-    ).get() !== undefined;
-    database.exec(SESSION_USAGE_SQL);
-    if (!existed) {
-      database.exec(`
-        INSERT INTO zhivex_cli_session_usage (workspace_key, scope_key, bytes)
-        SELECT workspace_key, scope_key, SUM(bytes) FROM (
-          SELECT workspace_key, scope_key, metadata_bytes AS bytes FROM zhivex_cli_sessions
-          UNION ALL
-          SELECT s.workspace_key, s.scope_key, r.metadata_bytes FROM zhivex_cli_session_runs r
-            JOIN zhivex_cli_sessions s ON s.session_id = r.session_id
-        ) GROUP BY workspace_key, scope_key;
-      `);
-    }
-    database.exec("COMMIT");
-  } catch (error) {
-    try { database.exec("ROLLBACK"); } catch { /* Preserve the original error. */ }
-    throw error;
-  }
-};
-
-const DEFAULT_RETENTION_MS = 90 * 24 * 60 * 60 * 1_000;
-const DEFAULT_MAX_SESSIONS = 200;
-const DEFAULT_MAX_RUNS = 1_000;
-const DEFAULT_MAX_METADATA_BYTES = 4_096;
-const DEFAULT_MAX_INDEX_BYTES = 16 * 1024 * 1024;
-const MAX_LIST_LIMIT = 200;
-const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:@/+\-]{0,255}$/;
-const TERMINAL_STATUSES = new Set<SessionRunStatus>(TERMINAL_SESSION_RUN_STATUSES);
-const ACTIVE_STATUSES = new Set<SessionRunStatus>([
-  "created",
-  "running",
-  "waiting_approval",
-  "cancel_requested"
-]);
-const STATUS_TRANSITIONS: Readonly<Record<SessionRunStatus, ReadonlySet<SessionRunStatus>>> = {
-  created: new Set(["created", "running", "waiting_approval", "completed", "failed", "cancel_requested", "cancelled", "timed_out"]),
-  running: new Set(["running", "waiting_approval", "cancel_requested", "completed", "failed", "cancelled", "timed_out"]),
-  waiting_approval: new Set(["waiting_approval", "running", "cancel_requested", "completed", "failed", "cancelled", "timed_out"]),
-  cancel_requested: new Set(["cancel_requested", "cancelled", "failed", "timed_out"]),
-  completed: new Set(["completed"]),
-  failed: new Set(["failed"]),
-  cancelled: new Set(["cancelled"]),
-  timed_out: new Set(["timed_out"])
-};
-
-const metadataRedaction = createRedactionPolicy({
-  includeEmails: true,
-  rules: [
-    { name: "private-key", pattern: /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g },
-    { name: "common-provider-key", pattern: /\b(?:sk|ghp|github_pat|xox[baprs])[-_][A-Za-z0-9_-]{8,}\b/gi },
-    { name: "url-credentials", pattern: /:\/\/[^\s/@:]+:[^\s/@]+@/g, replacement: "://[REDACTED]@" }
-  ]
-});
-
-const byteLength = (value: string) => Buffer.byteLength(value, "utf8");
-
-const boundedInteger = (name: string, value: number | undefined, fallback: number, minimum: number) => {
-  const resolved = value ?? fallback;
-  if (!Number.isSafeInteger(resolved) || resolved < minimum) {
-    throw new HarnessConfigError(`${name} must be an integer greater than or equal to ${minimum}.`);
-  }
-  return resolved;
-};
-
-const assertTimestamp = (name: string, value: number) => {
-  if (!Number.isSafeInteger(value) || value < 0) {
-    throw new HarnessConfigError(`${name} must be a non-negative integer timestamp.`);
-  }
-};
-
-const assertIdentifier = (name: string, value: string) => {
-  if (!ID_PATTERN.test(value)) {
-    throw new HarnessConfigError(`${name} contains unsupported characters or exceeds 256 bytes.`);
-  }
-  if (metadataRedaction.redactText(value) !== value) {
-    throw new HarnessConfigError(`${name} resembles sensitive metadata and cannot be stored in the session index.`);
-  }
-  return value;
-};
-
-const assertScopeSegment = (name: string, value: string) => {
-  const normalized = value.trim();
-  if (!normalized || normalized.length > 128 || /[\u0000-\u001f\u007f]/.test(normalized)) {
-    throw new HarnessConfigError(`${name} must contain 1-128 printable characters.`);
-  }
-  return normalized;
-};
-
-const normalizeTitle = (value: string | undefined | null, maxMetadataBytes: number) => {
-  if (value === undefined || value === null) {
-    return value;
-  }
-  const normalized = metadataRedaction.redactText(value).replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
-  if (!normalized) {
-    throw new HarnessConfigError("Session title must not be empty.");
-  }
-  if (byteLength(normalized) > maxMetadataBytes) {
-    throw new HarnessConfigError(`Session title exceeds the ${maxMetadataBytes}-byte metadata limit.`);
-  }
-  return normalized;
-};
-
-const normalizeScope = (scope: AgentStoreScope) => {
-  const tenantId = assertScopeSegment("scope.tenantId", scope.tenantId);
-  const userId = scope.userId === undefined ? "" : assertScopeSegment("scope.userId", scope.userId);
-  const namespace = scope.namespace === undefined ? "" : assertScopeSegment("scope.namespace", scope.namespace);
-  return `${tenantId}\u0000${userId}\u0000${namespace}`;
-};
-
-const stableKey = (kind: string, value: string) =>
-  createHash("sha256").update(kind).update("\u0000").update(value).digest("hex");
-
-const sessionId = () => `ses_${randomUUID()}`;
-const turnId = () => `turn_${randomUUID()}`;
-
-export const ensurePrivateDatabase = async (workspace: string, stateDirectory: string) => {
-  const requestedStateDirectory = path.resolve(stateDirectory);
-  await validateStateDirectory(workspace, requestedStateDirectory);
-  await mkdir(requestedStateDirectory, { recursive: true, mode: 0o700 });
-  const directoryEntry = await lstat(requestedStateDirectory);
-  if (directoryEntry.isSymbolicLink() || !directoryEntry.isDirectory()) {
-    throw new HarnessWorkspaceError(`The session state directory must be a real directory: ${requestedStateDirectory}.`);
-  }
-  await chmod(requestedStateDirectory, 0o700);
-  const canonicalStateDirectory = await realpath(requestedStateDirectory);
-  await protectStateFromGit(workspace, canonicalStateDirectory);
-  const databasePath = path.join(canonicalStateDirectory, HARNESS_SESSION_INDEX_FILE);
-
-  let databaseEntry;
-  try {
-    const handle = await open(databasePath, "wx", 0o600);
-    await handle.close();
-    databaseEntry = await lstat(databasePath);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-    databaseEntry = await lstat(databasePath);
-  }
-  if (databaseEntry.isSymbolicLink() || !databaseEntry.isFile()) {
-    throw new HarnessWorkspaceError(`The session SQLite path must be a real file: ${databasePath}.`);
-  }
-  await chmod(databasePath, 0o600);
-  return { databasePath, databaseEntry };
-};
-
-const toRunReference = (row: RunRow): SessionRunReference => ({
-  turnId: row.turn_id,
-  ...(row.source_turn_id ? { sourceTurnId: row.source_turn_id } : {}),
-  sequence: row.ordinal,
-  runId: row.run_id,
-  provider: row.provider,
-  model: row.model,
-  ...(row.role ? { role: row.role } : {}),
-  status: row.status,
-  createdAt: row.created_at,
-  updatedAt: row.updated_at,
-  ...(row.completed_at === null ? {} : { completedAt: row.completed_at })
-});
-
-const metadataSize = (input: {
-  title?: string | null;
-  runId?: string;
-  provider?: string;
-  model?: string;
-  role?: string | null;
-}) => Object.values(input).reduce<number>((total, value) =>
-  total + (typeof value === "string" ? byteLength(value) : 0), 0);
-
-const isTerminal = (status: SessionRunStatus) => TERMINAL_STATUSES.has(status);
+export {
+  HARNESS_SESSION_INDEX_FILE,
+  HARNESS_SESSION_SCHEMA_VERSION,
+  SESSION_RUN_STATUSES,
+  TERMINAL_SESSION_RUN_STATUSES,
+  type SessionRunStatus,
+  type SessionRunReference,
+  type CliSession,
+  type CliSessionSummary,
+  type CreateSessionInput,
+  type AppendSessionRunInput,
+  type UpdateSessionRunInput,
+  type UpdateSessionInput,
+  type ListSessionsQuery,
+  type ForkSessionInput,
+  type SessionRetentionResult,
+  type OpenSessionStoreOptions,
+  type CliSessionStore
+} from "./session-contracts.js";
+export { ensurePrivateDatabase } from "./session-validation.js";
 
 export const openCliSessionStore = async (options: OpenSessionStoreOptions): Promise<CliSessionStore> => {
   const workspace = await realpath(path.resolve(options.workspace));
@@ -452,164 +82,9 @@ export const openCliSessionStore = async (options: OpenSessionStoreOptions): Pro
     }
   };
 
-  const exactIndexBytes = (workspace: string, scope: string) => database.query<SizeRow, [string, string]>(`
-    SELECT
-      COALESCE((SELECT SUM(metadata_bytes) FROM zhivex_cli_sessions WHERE workspace_key = ?1 AND scope_key = ?2), 0) +
-      COALESCE((SELECT SUM(r.metadata_bytes) FROM zhivex_cli_session_runs r JOIN zhivex_cli_sessions s ON s.session_id = r.session_id WHERE s.workspace_key = ?1 AND s.scope_key = ?2), 0)
-      AS size
-  `).get(workspace, scope)?.size ?? 0;
-
-  const setIndexBytes = (workspace: string, scope: string, bytes: number) => database.query(`
-    INSERT INTO zhivex_cli_session_usage (workspace_key, scope_key, bytes) VALUES (?1, ?2, ?3)
-    ON CONFLICT (workspace_key, scope_key) DO UPDATE SET bytes = excluded.bytes
-  `).run(workspace, scope, bytes);
-
-  const transaction = <T>(operation: () => T): T => {
-    assertOpen();
-    database.exec("BEGIN IMMEDIATE");
-    try {
-      const result = operation();
-      // O(1): triggers keep zhivex_cli_session_usage in step with both tables.
-      // Only a write that appears to exceed the limit pays for an exact scan,
-      // which also repairs the counter if it ever drifted.
-      const tracked = database.query<SizeRow, [string, string]>(
-        "SELECT bytes AS size FROM zhivex_cli_session_usage WHERE workspace_key = ?1 AND scope_key = ?2"
-      ).get(workspaceKey, scopeKey)?.size ?? 0;
-      if (tracked > maxIndexBytes) {
-        const size = exactIndexBytes(workspaceKey, scopeKey);
-        if (size !== tracked) setIndexBytes(workspaceKey, scopeKey, size);
-        if (size > maxIndexBytes) {
-          throw new HarnessStateConflictError(`Session index metadata exceeds the ${maxIndexBytes}-byte limit.`);
-        }
-      }
-      database.exec("COMMIT");
-      return result;
-    } catch (error) {
-      try {
-        database.exec("ROLLBACK");
-      } catch {
-        // Preserve the original operation error.
-      }
-      throw error;
-    }
-  };
-
-  const ensureRevision = (row: SessionRow, expected: number | undefined) => {
-    if (expected !== undefined && row.revision !== expected) {
-      throw new HarnessStateConflictError(`Session ${row.session_id} changed concurrently (expected revision ${expected}, found ${row.revision}).`, { retryable: true });
-    }
-  };
-
-  const selectSessionRow = (candidateSessionId: string, includeDeleted = false) => {
-    assertIdentifier("sessionId", candidateSessionId);
-    return database.query<SessionRow, [string, string, string]>(`
-      SELECT session_id, title, parent_session_id, forked_from_turn_id, revision, activity_seq,
-             created_at, updated_at, archived_at, deleted_at
-      FROM zhivex_cli_sessions
-      WHERE session_id = ?1 AND workspace_key = ?2 AND scope_key = ?3
-      ${includeDeleted ? "" : "AND deleted_at IS NULL"}
-    `).get(candidateSessionId, workspaceKey, scopeKey);
-  };
-
-  const requireSessionRow = (candidateSessionId: string, includeDeleted = false) => {
-    const row = selectSessionRow(candidateSessionId, includeDeleted);
-    if (!row) {
-      throw new HarnessStateConflictError(`Session ${candidateSessionId} was not found in this workspace and scope.`);
-    }
-    return row;
-  };
-
-  const selectRuns = (candidateSessionId: string) => database.query<RunRow, [string]>(`
-    SELECT turn_id, source_turn_id, ordinal, run_id, provider, model, role, status,
-           created_at, updated_at, completed_at
-    FROM zhivex_cli_session_runs
-    WHERE session_id = ?1
-    ORDER BY ordinal ASC
-  `).all(candidateSessionId).map(toRunReference);
-
-  const nextActivitySequence = () => database.query<CountRow, [string, string]>(`
-    SELECT COALESCE(MAX(activity_seq), 0) + 1 AS count
-    FROM zhivex_cli_sessions
-    WHERE workspace_key = ?1 AND scope_key = ?2
-  `).get(workspaceKey, scopeKey)?.count ?? 1;
-
-  const sessionBase = (row: SessionRow): Omit<CliSession, "runs"> => ({
-    schemaVersion: HARNESS_SESSION_SCHEMA_VERSION,
-    sessionId: row.session_id,
-    workspaceKey,
-    scopeKey,
-    ...(row.title ? { title: row.title } : {}),
-    ...(row.parent_session_id ? { parentSessionId: row.parent_session_id } : {}),
-    ...(row.forked_from_turn_id ? { forkedFromTurnId: row.forked_from_turn_id } : {}),
-    revision: row.revision,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
-    ...(row.archived_at === null ? {} : { archivedAt: row.archived_at }),
-    ...(row.deleted_at === null ? {} : { deletedAt: row.deleted_at })
-  });
-
-  const hydrate = (row: SessionRow): CliSession => ({
-    ...sessionBase(row),
-    runs: selectRuns(row.session_id)
-  });
-
-  const latestRunRow = (candidateSessionId: string) => database.query<RunRow, [string]>(`
-    SELECT turn_id, source_turn_id, ordinal, run_id, provider, model, role, status,
-           created_at, updated_at, completed_at
-    FROM zhivex_cli_session_runs
-    WHERE session_id = ?1
-    ORDER BY ordinal DESC
-    LIMIT 1
-  `).get(candidateSessionId);
-
-  const assertNoActiveRun = (candidateSessionId: string, action: string) => {
-    const latest = latestRunRow(candidateSessionId);
-    if (latest && ACTIVE_STATUSES.has(latest.status)) {
-      throw new HarnessStateConflictError(`Cannot ${action} session ${candidateSessionId} while run ${latest.run_id} is ${latest.status}.`);
-    }
-  };
-
-  const insertRun = (
-    candidateSessionId: string,
-    input: AppendSessionRunInput,
-    sequence: number,
-    sourceTurnId?: string
-  ) => {
-    const runId = assertIdentifier("runId", input.runId);
-    const provider = assertIdentifier("provider", input.provider);
-    const model = assertIdentifier("model", input.model);
-    const role = input.role === undefined ? null : assertIdentifier("role", input.role);
-    const status = input.status ?? "created";
-    if (!(SESSION_RUN_STATUSES as readonly string[]).includes(status)) {
-      throw new HarnessConfigError(`Unsupported session run status: ${String(status)}.`);
-    }
-    const createdAt = input.createdAt ?? now();
-    assertTimestamp("createdAt", createdAt);
-    const entryBytes = metadataSize({ runId, provider, model, role });
-    if (entryBytes > maxMetadataBytes) {
-      throw new HarnessConfigError(`Run reference metadata exceeds the ${maxMetadataBytes}-byte limit.`);
-    }
-    const candidateTurnId = turnId();
-    database.query(`
-      INSERT INTO zhivex_cli_session_runs (
-        turn_id, source_turn_id, session_id, ordinal, run_id, provider, model, role,
-        status, created_at, updated_at, completed_at, metadata_bytes
-      ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?10, ?11, ?12)
-    `).run(
-      candidateTurnId,
-      sourceTurnId ?? null,
-      candidateSessionId,
-      sequence,
-      runId,
-      provider,
-      model,
-      role,
-      status,
-      createdAt,
-      isTerminal(status) ? createdAt : null,
-      entryBytes
-    );
-  };
+  const transaction = createSessionTransaction(database, workspaceKey, scopeKey, maxIndexBytes, assertOpen);
+  const { ensureRevision, selectSessionRow, requireSessionRow, selectRuns, nextActivitySequence, sessionBase, hydrate, assertNoActiveRun, insertRun } =
+    sessionQueries(database, workspaceKey, scopeKey, now, maxMetadataBytes);
 
   try {
     const openedEntry = await lstat(databasePath);
@@ -685,23 +160,7 @@ export const openCliSessionStore = async (options: OpenSessionStoreOptions): Pro
     throw error;
   }
 
-  const prune = async (input: { before?: number } = {}): Promise<SessionRetentionResult> => transaction(() => {
-    const before = input.before ?? Math.max(0, now() - retentionMs);
-    assertTimestamp("before", before);
-    const deletedSessions = database.query<CountRow, [string, string, number]>(`
-      SELECT COUNT(*) AS count FROM zhivex_cli_sessions
-      WHERE workspace_key = ?1 AND scope_key = ?2
-        AND updated_at < ?3
-        AND (archived_at IS NOT NULL OR deleted_at IS NOT NULL)
-    `).get(workspaceKey, scopeKey, before)?.count ?? 0;
-    database.query(`
-      DELETE FROM zhivex_cli_sessions
-      WHERE workspace_key = ?1 AND scope_key = ?2
-        AND updated_at < ?3
-        AND (archived_at IS NOT NULL OR deleted_at IS NOT NULL)
-    `).run(workspaceKey, scopeKey, before);
-    return { before, deletedSessions };
-  });
+  const prune = sessionRetention(database, workspaceKey, scopeKey, now, retentionMs, transaction);
 
   const store: CliSessionStore = {
     databasePath,

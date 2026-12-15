@@ -30,6 +30,12 @@
         "@napi-rs/keyring": "2.1.2",
       },
     },
+    "packages/application": {
+      "name": "@zhivex-internal/application",
+    },
+    "packages/assistant-services": {
+      "name": "@zhivex-internal/assistant-services",
+    },
     "packages/cli": {
       "name": "@zhivex-ai/code",
       "version": "0.5.1",
@@ -51,9 +57,24 @@
         "@napi-rs/keyring": "2.1.2",
       },
     },
+    "packages/code-services": {
+      "name": "@zhivex-internal/code-services",
+    },
+    "packages/contracts": {
+      "name": "@zhivex-internal/contracts",
+    },
     "packages/core": {
       "name": "@zhivex-internal/core-workspace",
       "version": "1.8.2",
+    },
+    "packages/execution": {
+      "name": "@zhivex-internal/execution",
+    },
+    "packages/kernel": {
+      "name": "@zhivex-internal/kernel",
+    },
+    "packages/providers": {
+      "name": "@zhivex-internal/providers",
     },
   },
   "overrides": {
@@ -245,7 +266,21 @@
 
     "@zhivex-ai/vertex": ["@zhivex-ai/vertex@1.4.0", "", { "dependencies": { "@google-cloud/aiplatform": "^7.7.0", "@zhivex-ai/anthropic": "^0.16.2", "@zhivex-ai/core": "^1.41.0", "@zhivex-ai/gemini": "^0.16.0", "@zhivex-ai/openai": "^0.19.0", "google-auth-library": "^11.3.2", "zod": "^4.6.7" } }, "sha512-yg4QEZl2j3M5xquvCKVdJqdIgYyGgbe9sjN/tFAH8Q5HZY0dJSxEq0XizeoAMEW4ehhvE4bxNgOix7rpxRgSCw=="],
 
+    "@zhivex-internal/application": ["@zhivex-internal/application@workspace:packages/application"],
+
+    "@zhivex-internal/assistant-services": ["@zhivex-internal/assistant-services@workspace:packages/assistant-services"],
+
+    "@zhivex-internal/code-services": ["@zhivex-internal/code-services@workspace:packages/code-services"],
+
+    "@zhivex-internal/contracts": ["@zhivex-internal/contracts@workspace:packages/contracts"],
+
     "@zhivex-internal/core-workspace": ["@zhivex-internal/core-workspace@workspace:packages/core"],
+
+    "@zhivex-internal/execution": ["@zhivex-internal/execution@workspace:packages/execution"],
+
+    "@zhivex-internal/kernel": ["@zhivex-internal/kernel@workspace:packages/kernel"],
+
+    "@zhivex-internal/providers": ["@zhivex-internal/providers@workspace:packages/providers"],
 
     "agent-base": ["agent-base@7.1.4", "", {}, "sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ=="],
 

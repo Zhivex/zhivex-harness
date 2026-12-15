@@ -1,6 +1,8 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import { isBuiltin } from "node:module";
 import ts from "typescript-compiler-api";
+import manifest from "../package.json";
 import apiContract from "../contracts/engine-api.json";
 
 export interface SourceDependency { target: string; typeOnly: boolean; computed?: boolean }
@@ -36,7 +38,23 @@ const assistantPackageImports = new Set([...Object.keys(apiContract.entrypoints)
 export const LOWER_LAYERS = ["workspace", "persistence", "providers", "execution", "tools", "context", "integrations", "approvals"] as const;
 const lowerLayerPattern = new RegExp(`^src/(?:${LOWER_LAYERS.join("|")})/`);
 
-const resolveSource = (file: string, target: string) => path.posix.normalize(path.posix.join(path.posix.dirname(file), target)).replace(/\.js$/, ".ts");
+// Graph fixtures use src/ for core. Resolve workspace crossings relative
+// to the physical file before folding the result back into graph keys.
+const resolveSource = (file: string, target: string) => {
+  const local = path.posix.join(path.posix.dirname(file), target);
+  const resolved = file.startsWith("src/") && local.startsWith("../")
+    ? path.posix.join("packages/core", local)
+    : local;
+  return resolved.replace(/^packages\/core\/src\//, "src/").replace(/\.js$/, ".ts");
+};
+
+// Only relative edges are bundled into the public artifact. Bare private
+// specifiers would survive --packages external and fail for installed users.
+const allowedEdges: Record<string, readonly string[]> = {
+  contracts: [], kernel: [], providers: ["kernel"], execution: [],
+  application: ["contracts"], "code-services": [], "assistant-services": []
+};
+const privateOwner = (file: string) => /^packages\/([^/]+)\/src\//.exec(file)?.[1];
 
 export const architectureViolations = (file: string, source: string): string[] => {
   const physicalFile = file;
@@ -48,10 +66,27 @@ export const architectureViolations = (file: string, source: string): string[] =
   for (const dependency of sourceDependencies(source)) {
     const target = (dependency.target.startsWith(".") ? resolveSource(physicalFile, dependency.target) : dependency.target).replace(/^packages\/core\/src/, "src").replace(/^packages\/desktop/, "desktop");
     const reject = (reason: string) => violations.push(`${file} -> ${dependency.target}: ${reason}`);
-    if (file === "src/application/contracts.ts") reject("application projection contracts must have no dependencies, including type-only imports");
+    const owner = privateOwner(file);
+    const destination = privateOwner(target);
+    const internal = destination && Object.hasOwn(allowedEdges, destination);
+    if (target.startsWith("@zhivex-internal/")) reject("private package aliases cannot be distributed");
+    if (owner && Object.hasOwn(allowedEdges, owner) && owner !== "contracts") {
+      const external = !dependency.target.startsWith(".") && Object.keys(manifest.dependencies)
+        .some(name => target === name || target.startsWith(name + "/"));
+      if (dependency.computed || !(destination === owner || (destination && allowedEdges[owner]!.includes(destination)) || isBuiltin(target) || external))
+        reject("undeclared internal workspace dependency");
+    }
+    if (internal && (owner === "cli" || file.startsWith("desktop/"))) reject("clients must use public exports");
+    if (internal && file.startsWith("src/")) {
+      const product = /^src\/application\/(code|assistant)\//.exec(file)?.[1];
+      if ((destination.endsWith("-services") && destination !== product + "-services") ||
+          (destination === "application" && !file.startsWith("src/application/")) ||
+          (file.startsWith("src/kernel/") && destination !== "kernel")) reject("invalid core to workspace dependency");
+    }
+    if (file.startsWith("packages/contracts/") || (file === "src/application/contracts.ts" && target !== "packages/contracts/src/application.ts")) reject("application projection contracts must have no dependencies, including type-only imports");
     if (file === "src/engine/application-protocol.ts" && target !== "src/application/contracts.ts") reject("application protocol must only export standalone projection contracts");
     if ((/^desktop\/src\/unified\/.*\.tsx$/.test(file) || file === "desktop/src/unified/bridge.ts") && ["@zhivex-ai/harness/application/client", "@zhivex-ai/harness/assistant/managed/setup"].includes(target)) reject("renderer projections must use application/protocol, not the Node client");
-    if (file.startsWith("src/application/") && /^(src\/cli(?:\/|\.|-)|desktop\/|packages\/|electron$|react(?:\/|$))/.test(target)) {
+    if (file.startsWith("src/application/") && !internal && /^(src\/cli(?:\/|\.|-)|desktop\/|packages\/|electron$|react(?:\/|$))/.test(target)) {
       reject("the application core must not depend on a user interface or product implementation");
     }
     if (/^src\/(?:runtime|tools|providers|persistence|workspace|execution)\//.test(file) && target.startsWith("src/application/")) {
@@ -124,7 +159,62 @@ export const engineBoundaryViolations = (sources: ReadonlyMap<string, string>, e
   return violations;
 };
 
-export const checkArchitecture = async (root: string): Promise<string[]> => {
+/** Each consumer needs its own visited set. A helper reachable from both products
+ * may be legal for one caller and introduce a reverse dependency for the other. */
+export function serviceBoundaryViolations(sources: ReadonlyMap<string, string>): string[] {
+  const errors: string[] = [];
+  const cache = new Map<string, SourceDependency[]>();
+  const browserEntries = new Map([
+    ["@zhivex-ai/harness/application/protocol", "src/engine/application-protocol.ts"],
+    ["@zhivex-ai/harness/protocol", "src/engine/protocol.ts"],
+    ["@zhivex-ai/harness/models", "src/engine/models.ts"]
+  ]);
+  const files = [...sources.keys()];
+  const boundaries = {
+    engine: ["src/engine/index.ts"],
+    coordinator: ["src/application/coordinator-server.ts"],
+    code: files.filter(file => file.startsWith("src/application/code/")),
+    assistant: files.filter(file => file.startsWith("src/application/assistant/")),
+    renderer: files.filter(file => /^desktop\/src\/(renderer|shared|unified)\//.test(file))
+      .concat([...browserEntries.values()])
+  };
+  for (const [layer, roots] of Object.entries(boundaries)) {
+    const visited = new Set<string>();
+    const visit = (file: string, chain: string[]) => {
+      if (visited.has(file)) return;
+      visited.add(file);
+      const edges = cache.get(file) ?? sourceDependencies(sources.get(file)!);
+      cache.set(file, edges);
+      for (const dependency of edges) {
+        const specifier = dependency.target;
+        const browser = layer === "renderer";
+        if (browser && dependency.typeOnly) continue;
+        const local = specifier.startsWith(".");
+        const resolved = local ? resolveSource(file, specifier) : browserEntries.get(specifier) ?? specifier;
+        const tsx = resolved.replace(/\.ts$/, ".tsx");
+        const target = !sources.has(resolved) && sources.has(tsx) ? tsx : resolved;
+        const route = [...chain, target];
+        const product = /^src\/(?:application|engine)\/(assistant|code)\//.exec(target)?.[1] ?? /^packages\/(assistant|code)-services\//.exec(target)?.[1];
+        const forbidden = browser
+          ? isBuiltin(specifier) || specifier === "electron" ||
+            (specifier.startsWith("@zhivex-ai/harness") && !browserEntries.has(specifier)) ||
+            /^desktop\/src\/(?!renderer\/|shared\/|unified\/)/.test(target)
+          : (product && product !== layer) || (layer === "engine" && target.startsWith("src/application/")) ||
+            /^@zhivex-ai\/(code|assistant|harness)(\/|$)/.test(specifier);
+        if (dependency.computed || forbidden) {
+          errors.push(layer + " boundary: " + route.join(" -> "));
+        } else if (local || browserEntries.has(specifier)) {
+          if (sources.has(target)) visit(target, route);
+          else if (!/\.(json|css)$/.test(target)) errors.push(layer + " unresolved dependency: " + route.join(" -> "));
+        }
+      }
+    };
+    for (const root of roots) if (sources.has(root)) visit(root, [root]);
+  }
+  return errors;
+}
+
+export const checkArchitecture = async (root: string, desktopRoot?: string): Promise<string[]> => {
   const violations: string[] = [];
   const sources = new Map<string, string>();
   const visit = async (directory: string): Promise<void> => {
@@ -139,14 +229,27 @@ export const checkArchitecture = async (root: string): Promise<string[]> => {
       }
     }
   };
-  await visit("packages/core/src");
-  await visit("packages/cli/src");
+
+  for (const workspace of manifest.workspaces) {
+    const name = workspace.slice("packages/".length);
+    if (name !== "cli" && name !== "core" && !Object.hasOwn(allowedEdges, name)) {
+      violations.push(workspace + ": missing dependency policy");
+    }
+    await visit(workspace + "/src");
+  }
   violations.push(...engineBoundaryViolations(sources));
+  if (desktopRoot) {
+    const src = path.join(desktopRoot, "packages/desktop/src");
+    for (const file of await readdir(src, { recursive: true })) {
+      if (/\.tsx?$/.test(file)) sources.set("desktop/src/" + file.split(path.sep).join("/"), await readFile(path.join(src, file), "utf8"));
+    }
+  }
+  violations.push(...serviceBoundaryViolations(sources));
   return violations;
 };
 
 if (import.meta.main) {
-  const violations = await checkArchitecture(path.resolve(import.meta.dir, ".."));
+  const violations = await checkArchitecture(path.resolve(import.meta.dir, ".."), process.argv[2]);
   if (violations.length) {
     process.stderr.write(`${violations.join("\n")}\n`);
     process.exitCode = 1;

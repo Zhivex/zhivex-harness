@@ -1,3 +1,4 @@
+import { resolveProviderCapabilities } from "../providers/request-capabilities.js";
 import type { ZhivexHarness } from './harness.js';
 import { runUsageLedgerWithPolicy, inspectTaskMonetaryUsage, type UsageAccountingOptions } from './usage-ledger.js';
 import { TaskBudget, type TaskBudgetPolicy } from './task-budget.js';
@@ -21,7 +22,7 @@ export async function openHarnessTaskBudget(host: ZhivexHarness, taskId: string,
   if (!policy) throw new Error('TASK_BUDGET_HOST_UNAVAILABLE');
   if (host.config.storeBackend !== 'sqlite' || !host.persistence?.databasePath)
     throw new Error('TASK_BUDGET_SQLITE_OWNER_REQUIRED');
-  if (host.agent.model.provider === 'qwen')
+  if (resolveProviderCapabilities(host.agent.model).outputCap !== 'supported')
     throw new Error('TASK_BUDGET_OUTPUT_CAP_UNAVAILABLE: direct Code Qwen tasks have no explicit Chat-mode admission; select OpenAI, Anthropic, Gemini or Vertex for a guided task. Ordinary Qwen chat remains available.');
   for (const model of [host.agent.model, ...(host.compactionModel ? [host.compactionModel] : [])]) {
     if (!isTaskTransportModel(model) && model.provider !== 'mock')

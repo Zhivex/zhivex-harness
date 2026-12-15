@@ -1,3 +1,4 @@
+import { resolveProviderCapabilities } from "../providers/request-capabilities.js";
 import { reasoningEffortSchema } from "../providers/reasoning.js";
 import { markTaskTransportModel } from './task-transport.js';
 import { realpathSync } from "node:fs";
@@ -528,7 +529,7 @@ export const createProviderModel = (
     const model = registry.createModel(config, env);
     // Meta has continuation retries below the SDK's request ceiling. Custom
     // registries and refreshable injected transports are outside guided tasks.
-    return registry === DEFAULT_PROVIDER_REGISTRY && ['anthropic', 'openai', 'gemini', 'vertex', 'qwen', 'bedrock', 'azure-openai'].includes(config.provider)
+    return registry === DEFAULT_PROVIDER_REGISTRY && resolveProviderCapabilities({provider: config.provider, modelId: config.model}).boundedTransport
       ? markTaskTransportModel(model) : model;
   } catch (error) {
     throw new HarnessProviderError(`Provider ${config.provider} could not be initialized.`, {

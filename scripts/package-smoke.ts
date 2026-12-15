@@ -1,3 +1,4 @@
+import ts from "typescript-compiler-api";
 import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import os from "node:os";
@@ -315,9 +316,19 @@ void create;
     version: string;
     private?: boolean;
     publishConfig?: { access?: string; provenance?: boolean; registry?: string };
+    exports: Record<string, { types: string }>;
+    dependencies?: Record<string, string>;
+    optionalDependencies?: Record<string, string>;
+    peerDependencies?: Record<string, string>;
     bin?: Record<string, string>;
     engines?: { node?: string; bun?: string };
   };
+  for (const group of [installedManifest.dependencies, installedManifest.optionalDependencies, installedManifest.peerDependencies]) {
+    for (const [name, version] of Object.entries(group ?? {})) {
+      assert(!name.startsWith("@zhivex-internal/"), name);
+      assert(!/^(?:workspace:|link:|file:|\.|\/)/.test(version), name + " depends on local files");
+    }
+  }
   assert.equal(installedManifest.name, manifest.name);
   assert.equal(installedManifest.version, manifest.version);
   assert.notEqual(installedManifest.private, true, "installed package is still private");
@@ -390,12 +401,20 @@ void create;
   assert(nodeImport.stdout.includes(manifest.version), "installed package is not importable through Node");
   assert.equal(nodeImport.stderr, "", "plain Node library import emitted an unexpected warning");
 
+  const inventory = JSON.parse(await readFile(path.join(installedPackageRoot, "contracts/api-inventory.json"), "utf8")) as
+    { entry: string; name: string; kind: string }[];
+  const entries = Object.keys(installedManifest.exports);
+  assert.deepEqual([...new Set(inventory.map(row => row.entry))].sort(), [...entries].sort());
   const installedRuntimeNamespace = await run([
-    "node",
-    "--input-type=module",
-    "-e",
-    'import("@zhivex-ai/harness").then((module) => console.log(JSON.stringify(Object.keys(module).sort())))'
+    "node", "--input-type=module", "-e",
+    `const names = {};
+     for (const entry of ${JSON.stringify(entries)}) {
+       const api = await import("@zhivex-ai/harness" + entry.slice(1));
+       names[entry] = Object.keys(api).sort();
+     }
+     console.log(JSON.stringify(names));`
   ], { cwd: consumer });
+  const namespaces = JSON.parse(installedRuntimeNamespace.stdout) as Record<string, string[]>;
   const installedContract = JSON.parse(
     await readFile(path.join(installedPackageRoot, "contracts", "public-api.json"), "utf8")
   ) as {
@@ -411,7 +430,7 @@ void create;
     stableSignatures?: string;
   };
   assert.equal(installedContract.schemaVersion, 1, "installed public API contract must use schema 1");
-  const installedRuntimeNames = JSON.parse(installedRuntimeNamespace.stdout) as string[];
+  const installedRuntimeNames = namespaces["."]!;
   assert.deepEqual(installedContract.runtimeExports, installedRuntimeNames);
   assert.deepEqual(
     [
@@ -422,10 +441,29 @@ void create;
     installedRuntimeNames,
     "installed runtime exports must have exactly one explicit stability tier"
   );
-  const installedDeclaration = await readFile(path.join(installedPackageRoot, "dist", "index.d.ts"), "utf8");
-  const installedTypeNames = [...installedDeclaration.matchAll(/export type\s*\{([^}]*)\}/gs)]
-    .flatMap((match) => match[1]!.split(",").map((entry) => entry.trim()).filter(Boolean))
-    .sort();
+  // Resolve re-exports from the installed public facade, including transitive
+  // workspace declarations. A missing target must fail even for erased types.
+  const declaration = (entry: string) => path.resolve(installedPackageRoot, installedManifest.exports[entry]!.types);
+  const program = ts.createProgram(entries.map(declaration), {
+    module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
+    target: ts.ScriptTarget.ES2022, skipLibCheck: true
+  });
+  const checker = program.getTypeChecker();
+  const declaredNames = (entry: string) => {
+    const file = program.getSourceFile(declaration(entry));
+    assert(file, "Missing installed declaration " + entry);
+    return checker.getExportsOfModule(checker.getSymbolAtLocation(file)!).map(symbol => {
+      const resolved = symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+      assert(resolved.declarations?.length, "Missing installed symbol " + entry + " " + symbol.name);
+      return symbol.name;
+    }).sort();
+  };
+  for (const entry of entries) {
+    const expected = inventory.filter(row => row.entry === entry);
+    assert.deepEqual(namespaces[entry], expected.filter(row => row.kind === "runtime").map(row => row.name).sort(), entry);
+    assert.deepEqual(declaredNames(entry), expected.map(row => row.name).sort(), entry);
+  }
+  const installedTypeNames = declaredNames(".").filter(name => !installedRuntimeNames.includes(name));
   assert.deepEqual(installedContract.typeExports, installedTypeNames);
   assert.deepEqual(
     [

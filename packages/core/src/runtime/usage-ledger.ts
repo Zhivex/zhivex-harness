@@ -1,3 +1,4 @@
+import { resolveProviderCapabilities } from "../providers/request-capabilities.js";
 import { ProviderToolCallError } from "@zhivex-ai/core/provider";
 import { taskUsageAdmission } from "./task-usage-context.js";
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -147,7 +148,7 @@ export class UsageLedger {
       if (policy.historicalUsageUnknown) throw new Error("USAGE_UNCERTAIN: historical usage predates the ledger.");
       if (!usable) throw new Error(`USAGE_PRICE_${priceStatus.toUpperCase()}: monetary limit cannot be calculated for ${provider}/${model}.`);
       // Fail closed on routes where this cap cannot be transmitted without changing API route.
-      if (provider === "qwen" && input.providerOptions?.apiMode !== "chat" && input.maxTokens === undefined) {
+      if (input.maxTokens === undefined && resolveProviderCapabilities({provider, modelId: model}, input).outputCap !== "supported") {
         throw new Error("USAGE_OUTPUT_CAP_UNAVAILABLE: select a route with a supported output cap.");
       }
       input.maxTokens ??= 2048;

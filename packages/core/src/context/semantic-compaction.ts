@@ -1,3 +1,4 @@
+import { resolveProviderCapabilities } from "../providers/request-capabilities.js";
 import { createRedactionPolicy } from "@zhivex-ai/agents";
 import { createHash } from "node:crypto";
 import type { AgentCompactor, LanguageModel, ModelMessage, ToolSet, ToolExecutionResult } from "@zhivex-ai/core";
@@ -152,8 +153,9 @@ export function createSemanticCompactor(model: LanguageModel, options: {
       }
     }
     const signal = AbortSignal.timeout(timeout);
+    const apiMode = resolveProviderCapabilities(model).compactionApiMode;
     const result = await model.generate({ messages, maxTokens: outputLimit, maxRetries: 0,
-      ...(model.provider === "qwen" ? { providerOptions: { apiMode: "chat" } } : {}),
+      ...(apiMode ? { providerOptions: { apiMode } } : {}),
       abortSignal: request.abortSignal ? AbortSignal.any([request.abortSignal, signal]) : signal });
     // Unknown usage must stop the paid run, not silently fall back and continue.
     if (!result.usage || ![result.usage.inputTokens, result.usage.outputTokens].every(n => Number.isSafeInteger(n) && n! >= 0)) {

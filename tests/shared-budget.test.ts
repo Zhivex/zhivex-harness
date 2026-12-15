@@ -128,3 +128,18 @@ test("restoring only a run snapshot cannot reset its shared budget ledger", asyn
     await expect(runHarness(harness, { state: result.state }, options)).rejects.toThrow("ledger is missing");
   } finally { await harness.close(); await rm(workspace, { recursive: true, force: true }); }
 });
+
+for (const child of [false, true]) test(`shared reservations require certified output caps on the ${child ? "child" : "parent"} model`, async () => {
+  const workspace = await mkdtemp(path.join(os.tmpdir(), "zhivex-shared-cap-"));
+  const qwen = createMockLanguageModel({provider: "qwen"});
+  try {
+    const harness = await createHarness({
+      provider: "openai", workspace, store: createInMemoryAgentRunStore(),
+      modelInstance: child ? parent() : qwen, subagentProfiles: child ? ["explorer"] : [],
+      ...(child ? {subagentModels: {explorer: qwen}} : {})
+    });
+    try {
+      await expect(runHarness(harness, {prompt: "inspect"}, options)).rejects.toThrow("certified output-cap route");
+    } finally {await harness.close();}
+  } finally {await rm(workspace, {recursive: true, force: true});}
+});

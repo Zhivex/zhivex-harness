@@ -5,7 +5,7 @@ import os from "node:os";
 import { type ModelMessage, type StreamEvent } from "@zhivex-ai/core";
 import { createMockLanguageModel } from "@zhivex-ai/agents/testing";
 import { createInMemoryAgentRunStore } from "@zhivex-ai/agents/ops";
-import { normalizeQwenReasoning, coalesceQwenReasoning } from "../packages/core/src/context/qwen-reasoning.js";
+import { normalizeQwenReasoning, coalesceQwenReasoning } from "../packages/core/src/providers/qwen-reasoning.js";
 import { createHarness, runHarness } from "../packages/core/src/runtime/harness.js";
 
 const fragment = (text: string) => ({type:"provider-data" as const,provider:"qwen",data:{type:"reasoning_content",reasoningContent:text}});

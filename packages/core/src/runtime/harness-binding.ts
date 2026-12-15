@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { Agent, getAgentBudgetStatus, type AgentInputGuardrail, type AgentOutputGuardrail, type AgentRunOutput, type LanguageModel } from "@zhivex-ai/agents";
 import { estimateTokenCost } from "@zhivex-ai/agents/ops";
 import { HARNESS_CONFIG_SCHEMA_VERSION, type HarnessConfig } from "./config.js";
+import { providerTransportBinding } from "../providers/request-capabilities.js";
 import { inspectHarnessModelCapabilities } from "../providers/capabilities.js";
 import { mcpConfigurationFingerprintInput, type HarnessMcpConfiguration } from "../integrations/mcp.js";
 import { HARNESS_VERSION } from "../version.js";
@@ -48,9 +49,7 @@ export const createHarnessBinding = (
       model: config.model,
       runtimeModel: inspectHarnessModelCapabilities(model),
       providerTransportFingerprint,
-      // Reject resuming pre-migration Meta runs across a protocol change.
-      ...([model, ...Object.values(subagentModels ?? {})].some(candidate => candidate?.provider === "meta")
-        ? { metaTransportPolicy: "responses-continuation-recovery-v2" } : {}),
+      ...providerTransportBinding([model, ...Object.values(subagentModels ?? {})]),
       subagentModels: Object.fromEntries(config.orchestration.profiles.map((profile) => [
         profile,
         inspectHarnessModelCapabilities(subagentModels?.[profile] ?? model)
