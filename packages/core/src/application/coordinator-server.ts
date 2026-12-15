@@ -104,7 +104,18 @@ export async function serveCoordinator(directory: string, services: ApplicationS
     const temporary = credentialsPath + '.' + randomBytes(8).toString('hex');
     try {await writeFile(temporary, JSON.stringify({schemaVersion: 1, socketPath, token}), {mode: 0o600, flag: 'wx'}); await rename(temporary, credentialsPath); credentialsOwned = true;} finally {await unlink(temporary).catch(() => {});}
   } catch (error) {if (server.listening) await new Promise<void>(resolve => server.close(() => resolve())); await removeOwned(); throw error;}
-  close = () => closePromise ??= (async () => {closing = true; readController.abort(); await queue; await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())); try {await services.close();} finally {await removeOwned();}})();
+  close = () => closePromise ??= (async () => {
+    closing = true;
+    readController.abort();
+    await queue;
+    try {
+      await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+      // services.close() releases the lease. A successor can reuse both paths immediately.
+      await removeOwned();
+    } finally {
+      await services.close();
+    }
+  })();
   return {credentialsPath, state: () => {
     if (closing) throw new Error('COORDINATOR_CLOSING');
     return state();

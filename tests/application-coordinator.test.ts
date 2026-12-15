@@ -1,8 +1,10 @@
 import {test, expect} from 'bun:test';
-import {mkdtemp, rm, readFile, open} from 'node:fs/promises';
+import {mkdir, mkdtemp, rm, readFile, open, unlink} from 'node:fs/promises';
 import path from 'node:path';
 import {createMockLanguageModel} from '@zhivex-ai/agents/testing';
-import {acquireApplicationCoordinator} from '../packages/core/src/application/coordinator.js';
+import {acquireApplicationCoordinator, startApplicationCoordinator} from '../packages/core/src/application/coordinator.js';
+import {serveCoordinator} from '../packages/core/src/application/coordinator-server.js';
+import {startApplicationServices} from '../packages/core/src/application/managed-host.js';
 import {connectCoordinator} from '../packages/core/src/application/coordinator-client.js';
 import {connectApplication} from '../packages/core/src/application/client.js';
 import {startAssistantHost} from '../packages/core/src/application/assistant/host.js';
@@ -213,4 +215,47 @@ test('close refuses new health reads, drains the active write and permits a fres
       expect((await next.client.state()).state.connections).toHaveLength(1);
     } finally {await next.close();}
   } finally {gate.release(); await owner.close(); await rm(root, {recursive: true, force: true});}
+});
+
+test('a successor taking the lease during close keeps its credentials and listening socket', async () => {
+  const root = await mkdtemp('/tmp/zhx-handoff-');
+  const options = {secrets: {async read() {return null;}, async write() {}}};
+  let successor: Awaited<ReturnType<typeof startApplicationCoordinator>> | undefined;
+  let generation: string | undefined;
+  try {
+    const services = await startApplicationServices(root, options);
+    const owner = await serveCoordinator(root, {
+      ...services,
+      async close() {
+        await services.close();
+        // Force the interleaving immediately after lease release, without a timer.
+        successor = await startApplicationCoordinator(root, options);
+        generation = (await connectCoordinator(root)).protocol.generation;
+      }
+    });
+    const previous = (await connectCoordinator(root)).protocol.generation;
+    await Promise.all([owner.close(), owner.close()]);
+    const client = await connectCoordinator(root);
+    expect(client.protocol.generation).not.toBe(previous);
+    expect(client.protocol.generation).toBe(generation);
+    expect((await client.state()).state.configured).toBe(false);
+  } finally {
+    try {
+      await successor?.close().catch(error => {if (error.code !== 'ENOENT') throw error;});
+    } finally {await rm(root, {recursive: true, force: true});}
+  }
+});
+
+test('a failed endpoint cleanup still releases the coordinator lease', async () => {
+  const root = await mkdtemp('/tmp/zhx-cleanup-');
+  const options = {secrets: {async read() {return null;}, async write() {}}};
+  try {
+    const owner = await startApplicationCoordinator(root, options);
+    await unlink(owner.credentialsPath);
+    await mkdir(owner.credentialsPath);
+    await expect(owner.close()).rejects.toThrow();
+    await rm(owner.credentialsPath, {recursive: true});
+    const next = await startApplicationCoordinator(root, options);
+    try {await connectCoordinator(root);} finally {await next.close();}
+  } finally {await rm(root, {recursive: true, force: true});}
 });
