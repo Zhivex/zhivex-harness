@@ -2,7 +2,7 @@
 
 The terminal-independent entrypoints shipped in Harness 1.3.0. Desktop
 compatibility is tested against its exact package pin, currently 1.8.2.
-The [compatibility gate](ARCHITECTURE.md#desktop-compatibility-gate) uses installed artifacts.
+The [compatibility gate](https://github.com/Zhivex/zhivex-harness/blob/main/docs/ARCHITECTURE.md#desktop-compatibility-gate) uses installed artifacts.
 
 ## Entry points
 
