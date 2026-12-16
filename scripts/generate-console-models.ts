@@ -18,4 +18,4 @@ for (const provider of catalog.providers) {
   }
 }
 catalog.revision = new Date().toISOString().replace(/[:]/g, "-");
-await Bun.write(new URL("../packages/core/src/models/catalog.json", import.meta.url), JSON.stringify(modelCatalogSchema.parse(catalog), null, 2) + "\n");
+await Bun.write(new URL("../packages/providers/src/catalog.json", import.meta.url), JSON.stringify(modelCatalogSchema.parse(catalog), null, 2) + "\n");

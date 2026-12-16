@@ -1,3 +1,4 @@
+import { writeDeclarationFacades } from "./declaration-facades.js";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
@@ -235,6 +236,7 @@ export const emitWorkspaceDeclarations = async (workspace: string) => {
     await rm(directory, { recursive: true, force: true });
     throw new Error(`Declaration compiler failed: ${result.error?.message ?? result.stderr + result.stdout}`);
   }
+  await writeDeclarationFacades(directory);
   return {
     directory,
     entry: path.join(directory, "index.d.ts"),

@@ -17,7 +17,7 @@
     "skipLibCheck": true,
     "declaration": true,
     "declarationDir": "dist",
-    "rootDir": "packages/core/src",
+    "rootDir": "packages",
     "noEmit": false
   },
   "include": [

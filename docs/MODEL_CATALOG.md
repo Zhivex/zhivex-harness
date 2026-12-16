@@ -1,6 +1,6 @@
 # Model catalog administration
 
-CLI and Desktop share `src/models/catalog.json`. Edit this file to curate the models; no UI list needs a separate edit. Validate with `bun run models:check`, then review and commit the manifest. The runtime embeds this validated catalog during builds.
+CLI and Desktop share `packages/providers/src/catalog.json`. Edit this file to curate the models; no UI list needs a separate edit. Validate with `bun run models:check`, then review and commit the manifest. The runtime embeds this validated catalog during builds.
 
 ## Curating models
 

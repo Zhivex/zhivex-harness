@@ -87,6 +87,27 @@ jobs:
       - name: Inspect package contents
         run: bun run pack:inspect
 
+      - name: Checkout the Desktop producer for compatibility checks
+        if: runner.os == 'Linux'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 49b38f6bbc5e6ec73796da448b5c1a357ec437e5
+          path: desktop-reference
+          persist-credentials: false
+      - name: Verify pinned contracts and installed state round trip
+        if: runner.os == 'Linux'
+        run: |
+          mv desktop-reference "$RUNNER_TEMP/desktop-reference"
+          bun run scripts/check-app-compatibility.ts "$RUNNER_TEMP/desktop-reference"
+          bun pm pack --ignore-scripts --quiet --filename "$RUNNER_TEMP/candidate.tgz"
+          (
+            cd "$RUNNER_TEMP/desktop-reference"
+            bun install --frozen-lockfile --ignore-scripts
+            bun run build
+            bun pm pack --ignore-scripts --quiet --filename "$RUNNER_TEMP/baseline.tgz"
+          )
+          bun run smoke:state-upgrade "$RUNNER_TEMP/baseline.tgz" "$RUNNER_TEMP/candidate.tgz" compatible
+
       - name: Verify build produced no tracked changes
         run: git diff --exit-code
 

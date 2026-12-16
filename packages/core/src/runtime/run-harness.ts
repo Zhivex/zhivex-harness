@@ -1,64 +1,72 @@
-/** Run loop: task continuity and budgets, authorization, usage accounting and the agent turn. */
 import { parseKnownFilePreload, readKnownFilePreload } from "./known-file-preload.js";
-import { TaskBudget, TASK_BUDGET_KEY, inspectTaskBudgetSummary } from './task-budget.js';
-import { readTaskContinuity } from './task-continuity.js';
-import { compileTaskAcceptanceContract } from '../kernel/records/task-acceptance.js';
-import { openHarnessTaskBudget } from './task-budget-host.js';
-import { createTaskTelemetry } from './task-telemetry.js';
+import { TaskBudget, TASK_BUDGET_KEY, inspectTaskBudgetSummary } from "./task-budget.js";
+import { readTaskContinuity } from "./task-continuity.js";
+import { compileTaskAcceptanceContract } from "../kernel/records/task-acceptance.js";
+import { openHarnessTaskBudget } from "./task-budget-host.js";
+import { createTaskTelemetry } from "./task-telemetry.js";
 import { withSharedBudget } from "./shared-budget.js";
-import { createRequestMeasurements } from '../context/request-measurements.js';
-import { createRequestProjection, selectRequestTools, canProjectToolResults } from '../context/request-projection.js';
+import { createRequestMeasurements } from "../context/request-measurements.js";
+import { createRequestProjection, selectRequestTools, canProjectToolResults } from "../context/request-projection.js";
 import { withFreshSystemInstructions } from "./runtime-instructions.js";
 import { createOciDelivery, pendingDescendantDelivery } from "./oci-delivery.js";
 import { canRecoverEditReferences, createModelEditReferences } from "./model-edit-references.js";
-import { normalizeQwenReasoning, coalesceQwenReasoning } from "../context/qwen-reasoning.js";
+import { providerRunAdapter } from "../providers/run-adapter.js";
 import { USAGE_LEDGER_KEY, runUsageLedgerWithPolicy } from "./usage-ledger.js";
 import { createCheckpointTokenCap } from "./runtime-policy.js";
 import { createRepairController } from "./repair-controller.js";
-import { runtimeCheckpointStore, tokenUsageCheckpointStore, assistantResponseCheckpointStore, RUNTIME_DIAGNOSTICS_KEY } from "./runtime-checkpoints.js";
+import {
+  runtimeCheckpointStore,
+  tokenUsageCheckpointStore,
+  assistantResponseCheckpointStore,
+  RUNTIME_DIAGNOSTICS_KEY
+} from "./runtime-checkpoints.js";
 import { MODEL_BUDGET_KEY, createModelBudget, workBudgetReached } from "./model-budget.js";
 import { createRepairProgress } from "./repair-progress.js";
-import { captureTaskSources, taskSources, TASK_SOURCE_KEY, ASSISTANT_RESPONSE_KEY, assistantResponses, captureAssistantResponses } from "../context/task-memory.js";
-import { withTaskAcceptanceRun } from './task-acceptance-host.js';
-import { readTaskAcceptanceLedger, taskAcceptanceCheckpointStore, type TaskAcceptanceLedger } from '../kernel/records/task-acceptance-record.js';
-import { nativeTaskTools } from './task-acceptance-native.js';
-import { compactedTaskSources, compactedAssistantResponses } from "../context/compaction.js";
+import { TASK_SOURCE_KEY, ASSISTANT_RESPONSE_KEY, assistantResponses } from "../context/task-memory.js";
+import { withTaskAcceptanceRun } from "./task-acceptance-host.js";
+import { readTaskAcceptanceLedger, taskAcceptanceCheckpointStore, type TaskAcceptanceLedger } from "../kernel/records/task-acceptance-record.js";
+import { nativeTaskTools } from "./task-acceptance-native.js";
 import { createAdaptiveCompaction } from "../context/adaptive-compaction.js";
-import { createSemanticCompactor, SEMANTIC_COMPACTION_VERSION, SEMANTIC_COMPACTION_INPUT_RESERVATION, SEMANTIC_COMPACTION_OUTPUT_RESERVATION } from "../context/semantic-compaction.js";
+import {
+  createSemanticCompactor,
+  SEMANTIC_COMPACTION_VERSION,
+  SEMANTIC_COMPACTION_INPUT_RESERVATION,
+  SEMANTIC_COMPACTION_OUTPUT_RESERVATION
+} from "../context/semantic-compaction.js";
 import { createContextRuntime } from "./context-runtime.js";
 import { createProjectMemoryMiddleware } from "../context/project-memory-context.js";
-import { harnessToolExecution } from "./tool-execution.js";
-import { publishPendingPolicyDecision } from "./policy-decisions.js";
 import { requiresExplicitHostReview } from "../approvals/host-policy-identity.js";
 import { admitExplicitReviewResponses, hasHostApprovalReceipt, issueObservedApprovalResponses } from "../approvals/explicit-review.js";
 import { createHash, randomUUID } from "node:crypto";
-import path from "node:path";
-import { composeRunInterruption, settleInterruptedRun } from "./run-interruption.js";
-import { Agent, getAgentBudgetStatus, tool, type AgentApprovalRequest, type AgentApprovalResponse, type AgentRunInput, type AgentRunOutput, type AgentStreamEvent, type LanguageModel, type ToolSet } from "@zhivex-ai/agents";
-import { type AgentRunStore } from "@zhivex-ai/agents/ops";
+import { composeRunInterruption } from "./run-interruption.js";
+import {
+  Agent,
+  getAgentBudgetStatus,
+  type AgentRunInput,
+  type AgentRunOutput,
+  type AgentStreamEvent,
+  type LanguageModel,
+  type ToolSet
+} from "@zhivex-ai/agents";
+import type { AgentRunStore } from "@zhivex-ai/agents/ops";
 import { wrapLanguageModel, serializeJsonValue, toToolSet, type ModelMessage } from "@zhivex-ai/core";
-import { HarnessConfigError, HarnessExecutionError, HarnessStateConflictError, normalizeHarnessError } from "../kernel/errors.js";
+import { HarnessConfigError, HarnessStateConflictError } from "../kernel/errors.js";
 import type { ZhivexHarness, HarnessRunOptions, HarnessTaskRunOptions } from "./harness-contracts.js";
-import { preloadReaders, taskInvocationOptions, semanticSourceProvenance, isolatedSessions, projectMemories } from "./harness-state.js";
-import { executeTerminalReceiptTool } from "./terminal-receipt.js";
+import {
+  preloadReaders,
+  taskInvocationOptions,
+  semanticSourceProvenance,
+  isolatedSessions,
+  projectMemories
+} from "./harness-state.js";
+import { prepareRunInput } from "./run-preparation.js";
+import { runPrepared } from "./run-loop.js";
 
 export const runHarnessTask = (harness: ZhivexHarness, input: AgentRunInput<LanguageModel>, options: HarnessTaskRunOptions = {}): Promise<AgentRunOutput> => {
   options = { ...options, ...(options.preloadFiles ? { preloadFiles: parseKnownFilePreload(options.preloadFiles) } : {}) };
   const stableOptions: HarnessRunOptions = { ...options };
   taskInvocationOptions.set(stableOptions, options);
   return runHarness(harness, input, stableOptions);
-};
-
-const awaitWithAbort = async <T>(pending: Promise<T>, signal?: AbortSignal): Promise<T> => {
-  if (!signal) return pending;
-  let listener: () => void = () => {};
-  const aborted = new Promise<never>((_, reject) => {
-    listener = () => reject(signal.reason);
-    if (signal.aborted) listener();
-    else signal.addEventListener("abort", listener, { once: true });
-  });
-  try { return await Promise.race([pending, aborted]); }
-  finally { signal.removeEventListener("abort", listener); }
 };
 
 export const runHarness = async (
@@ -249,43 +257,12 @@ const runHarnessInternal = async (
   const interruption = composeRunInterruption(callerSignal, invocationSignal, executionFailure.signal);
   const combinedSignal = interruption.signal, interruptionKind = interruption.kind;
   try {
-  const scheduling = { ...harnessToolExecution, ...harness.agent.toolExecution, ...input.toolExecution };
-  // Until a shared coordinator is supplied, semantic auxiliary calls and
-  // subagents use the SDK's compatible serial path. Keep its safety guard intact.
-  const semantic = input.compaction !== false && (harness.compactionModel || input.compaction?.auxiliary);
-  if (semantic && harness.agent.subagents?.length && !input.policy?.budgetCoordinator && !harness.agent.policy?.budgetCoordinator) {
-    scheduling.parallel = false;
-    scheduling.maxConcurrency = 1;
-  }
-  input = { ...input,
-    toolExecution: scheduling,
-    abortSignal: combinedSignal };
-  if (!("state" in input)) {
-    const messages: ModelMessage[] = input.messages ?? (input.prompt ? [{ role: "user", parts: [{ type: "text", text: input.prompt }] }] : []);
-    const sources = captureTaskSources({ ...input.metadata, [TASK_SOURCE_KEY]: taskSources(input.metadata).length ? taskSources(input.metadata) : compactedTaskSources(messages) ?? [] }, messages);
-    input = { ...input, metadata: { ...input.metadata, [TASK_SOURCE_KEY]: sources,
-      [ASSISTANT_RESPONSE_KEY]: captureAssistantResponses({ ...input.metadata,
-        [ASSISTANT_RESPONSE_KEY]: assistantResponses(input.metadata).length ? assistantResponses(input.metadata) : compactedAssistantResponses(messages) ?? [] }, messages) } };
-  }
-  // Normalize copies, including saved histories, before the SDK estimates or compacts.
-  input = "state" in input
-    ? { ...input, state: { ...input.state, messages: normalizeQwenReasoning(input.state.messages) } }
-    : input.messages ? { ...input, messages: normalizeQwenReasoning(input.messages) } : input;
-  if (harness.config.provider === "qwen") {
+  input = prepareRunInput(harness, input, combinedSignal);
+  const adapter = providerRunAdapter(harness.config, Boolean(harness.compactionModel));
+  if (adapter.middleware) {
     harness = { ...harness, agent: new Agent({
       ...Object.fromEntries(Object.entries(harness.agent).filter(([, value]) => value !== undefined)),
-      model: wrapLanguageModel(harness.agent.model, [{ name: "qwen-reasoning-fragments",
-        wrapStream: async (context, next) => {
-          // Qwen Responses does not expose an output ceiling. Keep its existing
-          // transport behavior while the SDK enforces durable run admission.
-          if (harness.compactionModel && context.input.providerOptions?.apiMode !== "chat") delete context.input.maxTokens;
-          return coalesceQwenReasoning(await next());
-        },
-        wrapGenerate: async (context, next) => {
-          if (harness.compactionModel && context.input.providerOptions?.apiMode !== "chat") delete context.input.maxTokens;
-          const result = await next(); return result.messages ? { ...result, messages: normalizeQwenReasoning(result.messages) } : result;
-        }
-      }])
+      model: wrapLanguageModel(harness.agent.model, [adapter.middleware])
     }) };
   }
   const runId = "state" in input ? input.state.runId : input.runId ?? `run_${randomUUID()}`;
@@ -302,7 +279,7 @@ const runHarnessInternal = async (
     tokenCap = createCheckpointTokenCap(harness.config.budget, async () => {
       const saved = await store.load(runId, harness.config.scope);
       return saved?.usage ?? fallbackUsage;
-    }, harness.config.provider !== "qwen",
+    }, adapter.transportTokens,
       { ...(fallbackUsage ? { initialUsage: fallbackUsage } : {}), closeOnBudget: !harness.config.requireVerifiedDelivery,
         additionalUsage: async () => {
           const saved = await store.load(runId, harness.config.scope);
@@ -452,228 +429,9 @@ const runHarnessInternal = async (
   const reportDiagnostics = () => { try { options.onDiagnostics?.({ requireVerifiedDelivery: harness.config.requireVerifiedDelivery, approvalTimings, requestMeasurements: requestMeasurements.snapshot(), readAttempts: projection.readAttempts(),
     ...(policyBudget ? { budget: policyBudget.stats, modelTimings: policyBudget.modelTimings, contextMetrics: policyBudget.contextMetrics } : {}),
     ...(policyProgress ? { progress: policyProgress.stats } : {}) }); } catch { /* Observers cannot change run outcomes. */ } };
-  const maxVerificationRetries = options.maxTerminalVerificationRetries ?? (harness.config.requireVerifiedDelivery ? 2 : 0);
-  if (!Number.isSafeInteger(maxVerificationRetries) || maxVerificationRetries < 0 || maxVerificationRetries > 3) {
-    throw new Error("maxTerminalVerificationRetries must be an integer from 0 to 3.");
-  }
-  let nextInput: AgentRunInput<LanguageModel> = "state" in input
-    ? input
-    : { ...input, runId };
-  let lifecycleFinished = false;
-  const dispatchResolvedApprovals = async (
-    responses: readonly AgentApprovalResponse[],
-    pending: readonly AgentApprovalRequest[]
-  ) => {
-    for (const response of responses) {
-      const approval = pending.find((candidate) =>
-        candidate.id === response.approvalRequestId && candidate.provider === response.provider
-      );
-      if (!approval) continue;
-      delivery?.resolved(approval.name, response.approve);
-      await harness.dispatchLifecycle({
-        type: "approval-resolved",
-        runId,
-        approvalId: approval.id,
-        toolName: approval.name,
-        approved: response.approve
-      });
-    }
-  };
-  const dispatchFinished = async (status: string) => {
-    lifecycleFinished = true;
-    await harness.dispatchLifecycle({ type: "run-finished", runId, status });
-  };
-  const continuationOptions = {
-    ...(input.maxSteps !== undefined ? { maxSteps: input.maxSteps } : {}),
-    ...(input.context !== undefined ? { context: input.context } : {}),
-    ...(input.tools !== undefined ? { tools: input.tools } : {}),
-    ...(input.toolChoice !== undefined ? { toolChoice: input.toolChoice } : {}),
-    ...(input.toolExecution !== undefined ? { toolExecution: input.toolExecution } : {}),
-    ...(input.toolApprovalPolicy !== undefined ? { toolApprovalPolicy: input.toolApprovalPolicy } : {}),
-    ...(input.executionEnvironment !== undefined ? { executionEnvironment: input.executionEnvironment } : {}),
-    ...(input.compaction !== undefined ? { compaction: input.compaction } : {}),
-    ...(input.temperature !== undefined ? { temperature: input.temperature } : {}),
-    ...(input.maxTokens !== undefined ? { maxTokens: input.maxTokens } : {}),
-    ...(input.reasoning !== undefined ? { reasoning: input.reasoning } : {}),
-    ...(input.providerOptions !== undefined ? { providerOptions: input.providerOptions } : {}),
-    ...(input.policy !== undefined ? { policy: input.policy } : {}),
-    ...(input.abortSignal !== undefined ? { abortSignal: input.abortSignal } : {}),
-    ...(input.timeoutMs !== undefined ? { timeoutMs: input.timeoutMs } : {}),
-    ...(input.maxRetries !== undefined ? { maxRetries: input.maxRetries } : {}),
-    ...(input.retryBackoffMs !== undefined ? { retryBackoffMs: input.retryBackoffMs } : {})
-  } satisfies Partial<AgentRunInput<LanguageModel>>;
-
-  await harness.dispatchLifecycle({
-    type: "run-started",
-    runId,
-    provider: harness.agent.model.provider,
-    model: harness.agent.model.modelId
+  return await runPrepared({
+    harness, authorityHost, input, options, runId, executionFailure, interruptionKind,
+    delivery, policyController, approvalTimings, reportDiagnostics
   });
-  if ("state" in input && input.approvals) {
-    await dispatchResolvedApprovals(input.approvals, input.state.pendingApprovals);
-  }
-
-  try {
-    const announcedApprovals = new Set<string>();
-    for (let approvalRound = 0; approvalRound < 50; approvalRound += 1) {
-      if ("state" in nextInput && nextInput.state.harness && harness.agent.harness) {
-        const expected = harness.agent.harness;
-        const actual = nextInput.state.harness;
-        if (
-          actual.id !== expected.id ||
-          actual.version !== expected.version ||
-          actual.fingerprint !== expected.fingerprint
-        ) {
-          throw new HarnessStateConflictError(
-            `Run ${nextInput.state.runId} was created by a different harness fingerprint and cannot be resumed.`
-          );
-        }
-      }
-      // This wrapper consumes events immediately and returns a collected result,
-      // never a replayable stream. Retain only a bounded tail for SDK internals;
-      // active subscribers still receive every event with backpressure.
-      const streamed = harness.agent.stream({ ...nextInput, streamBuffer: {
-        replayOverflow: "drop-oldest", ...harness.agent.streamBuffer, ...input.streamBuffer
-      } });
-      // Observe completion immediately, including when event iteration fails first.
-      const collected = streamed.collect();
-      void collected.catch(() => undefined);
-      try {
-        for await (const event of streamed.eventStream) {
-          if (input.abortSignal?.aborted && (event.type === "error" ||
-            (event.type === "agent-run-finish" && event.status === "failed"))) continue;
-          if (event.type === "agent-run-finish" && event.status === "completed" && policyController?.completionPending()) {
-            const checkpoint = await harness.store.load(runId, event.state.scope);
-            await options.onEvent?.({ ...event, status: "failed", state: checkpoint ?? {
-              ...event.state, status: "failed", outputText: "Repair incomplete: the candidate has not been verified and delivered.",
-              error: { message: "REPAIR_INCOMPLETE" }
-            } });
-          } else if (delivery && event.type === "agent-run-finish" && event.status === "completed") {
-            const saved = await harness.store.load(runId, event.state.scope);
-            await options.onEvent?.(saved && saved.revision === event.state.revision
-              ? { ...event, status: saved.status, state: saved } : event);
-          } else await options.onEvent?.(event);
-        }
-      } catch (error) {
-        // Event consumers share the lifetime of the execution. Do not return a
-        // failure while the SDK can still issue requests or execute tools.
-        executionFailure.abort(new Error('Run event delivery failed.'));
-        await collected.catch(() => undefined);
-        throw error;
-      }
-      let result = await collected;
-      // SDK saves a cloned state. Context and accounting decorators update that
-      // checkpoint, so every profile must return its matching persisted revision.
-      // Never adopt a different revision owned by another continuation.
-      const checkpoint = await harness.store.load(runId, result.state.scope);
-      if (checkpoint && checkpoint.revision === result.state.revision) result = {
-        ...result, state: checkpoint, status: checkpoint.status, outputText: checkpoint.outputText,
-        ...(checkpoint.error ? { error: checkpoint.error } : {}),
-        ...(checkpoint.usage ? { usage: checkpoint.usage } : {})
-      };
-      const interruption = interruptionKind();
-      if (interruption && ["failed", "cancelled", "cancel_requested"].includes(result.status)) {
-        const interrupted = await settleInterruptedRun(harness.store, runId, result.state.scope, interruption);
-        if (interrupted) {
-          result = interrupted;
-          await options.onEvent?.({ type: "agent-run-finish", status: interrupted.status, state: interrupted.state });
-        }
-      }
-
-      for (const approval of result.state.pendingApprovals) {
-        if (announcedApprovals.has(approval.id)) continue;
-        announcedApprovals.add(approval.id);
-        await publishPendingPolicyDecision(authorityHost, approval.name, approval.kind === 'subagent');
-        await harness.dispatchLifecycle({
-          type: "approval-requested",
-          runId,
-          approvalId: approval.id,
-          toolName: approval.name
-        });
-      }
-
-      if (result.status !== "waiting_approval" || result.state.pendingApprovals.length === 0) {
-        await dispatchFinished(result.status);
-        return result;
-      }
-
-      const approvalSnapshot = structuredClone(result.state);
-      const approvalStarted = performance.now();
-      let approvals: readonly AgentApprovalResponse[] | undefined;
-      try { approvals = options.resolveApprovals ? await awaitWithAbort(
-        options.resolveApprovals(result.state.pendingApprovals, result.state), input.abortSignal
-      ) : undefined; }
-      finally { if (approvalTimings.length < 50) approvalTimings.push({ durationMs: performance.now() - approvalStarted, resolved: approvals !== undefined }); }
-      if (!approvals) {
-        return result;
-      }
-      input.abortSignal?.throwIfAborted();
-      if (approvals.length && !hasHostApprovalReceipt(approvals)) {
-        approvals = issueObservedApprovalResponses(authorityHost, approvalSnapshot, approvals, 'application-resolver', approvals.map(() => 'application'));
-      }
-      if ((requiresExplicitHostReview(authorityHost) && approvals.some(response => response.approve)) || hasHostApprovalReceipt(approvals)) {
-        result = { ...result, state: await admitExplicitReviewResponses(authorityHost, authorityHost.store, result.state, approvals) };
-      }
-      await dispatchResolvedApprovals(approvals, result.state.pendingApprovals);
-      if (policyController?.completionPending() && approvals.some(response => !response.approve)) policyController.markIncomplete();
-
-      const terminalTools = new Set(options.terminalReceiptTools ?? (harness.config.requireVerifiedDelivery
-        ? ["verify_and_apply_environment_patch", "verify_and_apply_reviewed_edits"] : []));
-      if (
-        result.state.pendingApprovals.length === 1 &&
-        approvals.length === 1 &&
-        approvals[0]?.approve === true &&
-        terminalTools.has(result.state.pendingApprovals[0]!.name)
-      ) {
-        let terminalResult = await executeTerminalReceiptTool(
-          harness,
-          result,
-          result.state.pendingApprovals[0]!,
-          approvals[0]!,
-          maxVerificationRetries,
-          input.abortSignal
-        );
-        const savedTerminal = await harness.store.load(runId, terminalResult.state.scope);
-        if (savedTerminal && savedTerminal.revision === terminalResult.state.revision && savedTerminal.status === "failed") {
-          terminalResult = { ...terminalResult, status: "failed", state: savedTerminal,
-            outputText: savedTerminal.outputText, ...(savedTerminal.error ? { error: savedTerminal.error } : {}) };
-          await dispatchFinished("failed");
-          return terminalResult;
-        }
-        if (terminalResult.status === "completed") {
-          await dispatchFinished(terminalResult.status);
-          return terminalResult;
-        }
-        nextInput = {
-          ...continuationOptions,
-          state: terminalResult.state
-        };
-        continue;
-      }
-
-      nextInput = {
-        ...continuationOptions,
-        state: result.state,
-        approvals: [...approvals]
-      };
-    }
-
-    throw new HarnessExecutionError("The run exceeded the limit of 50 approval rounds.");
-  } catch (error) {
-    const interruption = interruptionKind();
-    if (interruption && !lifecycleFinished) {
-      const interrupted = await settleInterruptedRun(harness.store, runId,
-        "state" in input ? input.state.scope : input.scope, interruption);
-      if (interrupted) {
-        await options.onEvent?.({ type: "agent-run-finish", status: interrupted.status, state: interrupted.state });
-        await dispatchFinished(interrupted.status);
-        return interrupted;
-      }
-    }
-    if (!lifecycleFinished) {
-      await harness.dispatchLifecycle({ type: "run-finished", runId, status: "failed" });
-    }
-    throw normalizeHarnessError(error);
-  } finally { reportDiagnostics(); }
   } finally { interruption.dispose(); }
 };

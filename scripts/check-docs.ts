@@ -157,7 +157,7 @@ for (const candidate of gaReadiness.releaseCandidates ?? []) {
   }
 }
 const providerConfig = `${await readFile(path.join(workspace, "packages/core/src", "runtime", "config.ts"), "utf8")}\n${
-  await readFile(path.join(workspace, "packages/core/src", "providers", "providers.ts"), "utf8")
+  await readFile(path.join(workspace, "packages/providers/src", "providers.ts"), "utf8")
 }`;
 const extensibility = await readFile(path.join(workspace, "docs", "EXTENSIBILITY.md"), "utf8");
 const expectedCurrentSdkDependencies = {
@@ -688,16 +688,14 @@ if (manifest.version.startsWith("0.10.") || manifest.version.startsWith("0.11.")
   )) as typeof timeToSafeFixBaseline & { dataset?: { tasks?: number }; matrix?: { completedRuns?: number } };
   const ciWorkflow = await readFile(path.join(workspace, ".github", "workflows", "ci.yml"), "utf8");
   const releaseWorkflow = await readFile(path.join(workspace, ".github", "workflows", "release.yml"), "utf8");
-  const runtimeSource = await Promise.all([
-    "cli.ts",
-    "persistence/operations.ts",
-    "persistence/sessions.ts",
-    "workspace/workspace.ts",
-    "execution/execution-environment.ts"
-  ].map((file) => readFile(path.join(workspace, "packages/core/src", file), "utf8")));
-  const packageManagerSource = await readFile(path.join(workspace, "packages/core/src", "execution", "package-manager.ts"), "utf8");
+  // Follow implementations as they move behind public facades.
+  const coreRoot = path.join(workspace, "packages/core/src");
+  const runtimeFiles = await readdir(coreRoot, { recursive: true });
+  const runtimeSource = await Promise.all(runtimeFiles.filter(file => file.endsWith(".ts"))
+    .map(file => readFile(path.join(coreRoot, file), "utf8")));
+  const packageManagerSource = await readFile(path.join(workspace, "packages/execution/src", "package-manager.ts"), "utf8");
   const sqliteSource = await readFile(path.join(workspace, "packages/core/src", "persistence", "sqlite-database.ts"), "utf8");
-  const processSource = await readFile(path.join(workspace, "packages/core/src", "execution", "process-runtime.ts"), "utf8");
+  const processSource = await readFile(path.join(workspace, "packages/execution/src", "process-runtime.ts"), "utf8");
 
   if (
     manifest.engines?.node !== ">=22.13.0" ||

@@ -1,3 +1,4 @@
+import { resolveProviderCapabilities } from "../providers/request-capabilities.js";
 import { taskUsageAdmission, type TaskUsageAdmission } from './task-usage-context.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { randomUUID } from 'node:crypto';
@@ -326,7 +327,7 @@ export class TaskBudget {
       if (summary.admissionsClosed) throw new Error('TASK_BUDGET_CANCELLED');
       if (!summary.usageComplete) throw new Error('TASK_BUDGET_UNCERTAIN');
       const input = context.input;
-      if (context.model.provider === 'qwen' && input.providerOptions?.apiMode !== 'chat') throw new Error('TASK_BUDGET_OUTPUT_CAP_UNAVAILABLE');
+      if (resolveProviderCapabilities(context.model, input).outputCap !== 'supported') throw new Error('TASK_BUDGET_OUTPUT_CAP_UNAVAILABLE');
       let closure = options.closure?.() ?? false;
       let toolsDenied = false;
       const ceiling = { ...summary.remaining };

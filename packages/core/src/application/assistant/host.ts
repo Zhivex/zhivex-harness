@@ -1,5 +1,5 @@
 import {applicationRuntimeBinding} from '../runtime-binding.js';
-import {attachCalendarChange, attachCalendarCreation} from '../calendar-review.js';
+import {attachCalendarChange, attachCalendarCreation} from './calendar-review.js';
 import { projectApprovalReview } from '../approval-review.js';
 import { startApplicationHost } from "../host.js";
 import { syncPrivateDirectory } from './private-directory.js';

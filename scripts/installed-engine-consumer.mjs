@@ -41,10 +41,21 @@ const model = { provider: 'installed-fixture', modelId: 'fixture', capabilities,
     } else { yield { type: 'text-delta', textDelta: 'installed-resume-ok' }; yield finish; }
   })(); }
 };
-const harness = await createHarness({ provider: 'openai', workspace: process.cwd(),
-  stateDirectory: path.join(process.cwd(), '.state'), modelInstance: model, subagentProfiles: [] });
+const options = { provider: 'openai', workspace: process.cwd(),
+  stateDirectory: path.join(process.cwd(), '.state'), modelInstance: model, subagentProfiles: [] };
+async function standaloneAgent() {
+  const { createProfiledHarness, GENERAL_ASSISTANT_PROFILE } = await import('@zhivex-ai/harness/engine');
+  return createProfiledHarness({ ...options, stateDirectory: path.join(process.cwd(), '.standalone'),
+    agentProfile: GENERAL_ASSISTANT_PROFILE });
+}
+const harness = phase === 'standalone' ? await standaloneAgent() : await createHarness(options);
 try {
-  if (phase === 'create') {
+  if (phase === 'standalone') {
+    assert.deepEqual(Object.keys(harness.agent.tools ?? {}), []);
+    const result = await runHarness(harness, { prompt: 'Reply using the local fixture.' });
+    assert.equal(result.status, 'completed');
+    assert.equal(result.outputText, 'installed-resume-ok');
+  } else if (phase === 'create') {
     const waiting = await runHarness(harness, { prompt: 'Create approved.txt with the requested content' });
     assert.equal(waiting.status, 'waiting_approval');
     assert(waiting.state.pendingApprovals.length > 0);
@@ -59,6 +70,12 @@ try {
     assert.equal(completed.status, 'completed');
     assert.equal(await readFile('approved.txt', 'utf8'), 'approved-installed-write\n');
     assert.equal((await harness.store.load(runId, harness.config.scope))?.status, 'completed');
+  } else if (phase === 'inspect-completed') {
+    const runId = JSON.parse(await readFile('run-id.json', 'utf8'));
+    const state = await harness.store.load(runId, harness.config.scope);
+    assert.equal(state?.status, 'completed');
+    assert.equal(state.pendingApprovals.length, 0);
+    assert.equal(await readFile('approved.txt', 'utf8'), 'approved-installed-write\n');
   } else if (phase === 'inspect-compatible') {
     const runId = JSON.parse(await readFile('run-id.json', 'utf8'));
     const state = await harness.store.load(runId, harness.config.scope);

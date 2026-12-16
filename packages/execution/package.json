@@ -1,0 +1,5 @@
+{
+  "name": "@zhivex-internal/execution",
+  "private": true,
+  "type": "module"
+}

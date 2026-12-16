@@ -41,6 +41,8 @@ try {
   if (expectation === 'compatible') {
     fixture('candidate', 'inspect-compatible');
     fixture('candidate', 'resume');
+    fixture('historical', 'inspect-completed', true);
+    fixture('historical', 'session-inspect', true);
   } else {
     fixture('candidate', 'reject-incompatible');
     // Rejection leaves the old version able to resume with explicit approval.
@@ -48,7 +50,7 @@ try {
   }
   const report = { status: 'passed', expectation, artifacts, runtime: { executable: runtime, version: run(runtime, ['--version'], root).trim() },
     checks: expectation === 'compatible' ? ['historical-session-preserved', 'historical-pending-approval', 'unchanged-compatible-binding',
-      'no-effect-on-open', 'candidate-explicit-resume'] : ['historical-session-preserved', 'historical-pending-approval', 'candidate-rejects-version-mismatch', 'no-model-or-file-effect',
+      'no-effect-on-open', 'candidate-explicit-resume', 'historical-completion-readable', 'historical-session-reopened'] : ['historical-session-preserved', 'historical-pending-approval', 'candidate-rejects-version-mismatch', 'no-model-or-file-effect',
       'pending-state-preserved', 'historical-explicit-resume'], root };
   await writeFile(path.join(root, 'report.json'), JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));

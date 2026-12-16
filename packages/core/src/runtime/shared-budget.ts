@@ -1,3 +1,4 @@
+import { resolveProviderCapabilities } from "../providers/request-capabilities.js";
 import { createAgentBudgetCoordinator, wrapLanguageModel, serializeJsonValue, fingerprintAgentHarness, type AgentTokenReservation, type LanguageModel } from "@zhivex-ai/core";
 import { Agent, type AgentRunInput, type AgentDefinition } from "@zhivex-ai/agents";
 import type { ZhivexHarness } from "./harness.js";
@@ -51,7 +52,7 @@ export async function withSharedBudget(harness: ZhivexHarness, runId: string, in
     outputTokens: child.maxOutputTokens, totalTokens: child.maxTotalTokens };
   if (harness.agent.subagents?.length) validate(childReservation, childLimits);
   const models = [harness.agent.model, ...(harness.agent.subagents ?? []).map(s => s.agent.model)];
-  if (models.some(model => model.provider === "qwen")) throw new HarnessConfigError("Shared token reservations require a certified output-cap route; Qwen routes are not enabled by this option.");
+  if (models.some(model => resolveProviderCapabilities(model).outputCap !== "supported")) throw new HarnessConfigError("Shared token reservations require a certified output-cap route; Qwen routes are not enabled by this option.");
   const budgetId = `harness:${runId}`;
   const coordinator = createAgentBudgetCoordinator({ store: harness.store, scope: harness.config.scope, budgetId, limits });
   const identity = { modelReservation: reservation, childModelReservation: childReservation };

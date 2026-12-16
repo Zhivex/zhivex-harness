@@ -18,7 +18,8 @@ export function createCodeProjects(options: {
   connection(id: string): Pick<Parameters<typeof startCodeHost>[0], 'engine' | 'sensitiveValues'>;
 }) {
   let registry = registrySchema.parse(options.read() ?? { version: 1, projects: [] });
-  let host: Host | undefined, error: string | null = null, busy = false, closed = false;
+  let host: Host | undefined, error: string | null = null, closed = false;
+  let switching: CodeProjectState | undefined;
   let worktreeRegistry: ReturnType<typeof openTaskWorktrees> | undefined;
   const tasks = () => worktreeRegistry ??= openTaskWorktrees(path.join(options.directory, 'worktrees'));
   const sourceProject = async () => {
@@ -36,7 +37,10 @@ export function createCodeProjects(options: {
   const state = (): CodeProjectState => ({ ...structuredClone(registry), ready: Boolean(host), error });
   const stop = async () => { if (host) { host.pauseAdmission(); await host.cancelActive(); await host.close(); host = undefined; } };
   const open = async (workspace: string, connectionId: string) => {
-    if (busy || closed) throw new Error('CODE_BUSY'); busy = true;
+    if (switching || closed) throw new Error('CODE_BUSY');
+    // The previous host may close before its replacement acquires the lease.
+    // Publish the registry and credentials together only after commit or recovery.
+    switching = { ...state(), ready: false };
     let finish!: () => void; settled = new Promise(resolve => { finish = resolve; });
     let previous = host;
     try {
@@ -89,7 +93,7 @@ export function createCodeProjects(options: {
         }
         throw failure;
       }
-    } finally { if (previous && previous === host) previous.resumeAdmission(); busy = false; finish(); }
+    } finally { if (previous && previous === host) previous.resumeAdmission(); switching = undefined; finish(); }
   };
   const select = async (id: string) => {
     const project = registry.projects.find(value => value.id === id);
@@ -97,12 +101,12 @@ export function createCodeProjects(options: {
     return open(project.workspace, project.connectionId);
   };
   const removalTargets = new Map<string, string>();
-  return { state, open, select,
+  return { state: (): CodeProjectState => switching ? structuredClone(switching) : state(), open, select,
     async configure(id: string, connectionId: string) {
       const project = registry.projects.find(value => value.id === id);
       if (!project || registry.active !== id) throw new Error('CODE_SELECT_PROJECT_FIRST');
       return open(project.workspace, connectionId);
-    }, currentHost: () => host,
+    }, currentHost: () => switching || closed ? undefined : host,
     async worktrees() { const source = await sourceProject(); return (await tasks()).list(sourceKey(source.workspace)); },
     async createWorktree(input: unknown) { const source = await sourceProject(); return (await tasks()).create({key: sourceKey(source.workspace), workspace: source.workspace}, input); },
     async openWorktree(id: string) { const source = await sourceProject(), store = await tasks(), task = store.get(id);

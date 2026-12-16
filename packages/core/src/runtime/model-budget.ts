@@ -1,4 +1,5 @@
-import type { LanguageModelMiddleware, ModelGenerateInput, TokenUsage } from "@zhivex-ai/core";
+import { resolveProviderCapabilities } from "../providers/request-capabilities.js";
+import type { LanguageModel, LanguageModelMiddleware, ModelGenerateInput, TokenUsage } from "@zhivex-ai/core";
 import { ProviderToolCallError } from "@zhivex-ai/core/provider";
 import { z } from "zod";
 import { inspectRuntimeDiagnostics } from "../kernel/runtime-diagnostics.js";
@@ -37,7 +38,7 @@ export const createModelBudget = (limits: { inputTokens: number; outputTokens: n
   const snapshot = () => ({ inputTokens: stats.inputTokens, outputTokens: stats.outputTokens,
     cachedInputTokens: stats.cachedInputTokens, modelCalls: stats.modelCalls,
     usageComplete: stats.usageComplete, inFlight: stats.inFlight });
-  const before = (input: ModelGenerateInput, provider: string) => {
+  const before = (input: ModelGenerateInput, model: LanguageModel) => {
     input.abortSignal?.throwIfAborted();
     const measured = measureContext(input);
     stats.predictedInputTokens = estimateContextTokens(measured);
@@ -48,10 +49,7 @@ export const createModelBudget = (limits: { inputTokens: number; outputTokens: n
       stats.inputTokens + stats.predictedInputTokens > inputCeiling ? (closure ? "INPUT_TOKEN_BUDGET" : "WORK_TOKEN_BUDGET") :
       stats.outputTokens >= outputCeiling ? (closure ? "OUTPUT_TOKEN_BUDGET" : "WORK_TOKEN_BUDGET") : null;
     if (stats.stopReason) throw new Error(stats.stopReason);
-    // Preserve the selected API route: Qwen Responses rejects maxTokens, and
-    // adding it in auto mode silently switches to Chat Completions.
-    const capSupported = provider !== "qwen" || input.providerOptions?.apiMode === "chat" ||
-      (input.providerOptions?.apiMode !== "responses" && (input.maxTokens !== undefined || input.reasoning?.budgetTokens !== undefined));
+    const capSupported = resolveProviderCapabilities(model, input).outputCap !== "unavailable";
     const remainingOutput = outputCeiling - stats.outputTokens;
     const outputCap = Math.min(input.maxTokens ?? remainingOutput, remainingOutput);
     stats.outputCapApplied = capSupported && Number.isFinite(outputCap);
@@ -83,13 +81,13 @@ export const createModelBudget = (limits: { inputTokens: number; outputTokens: n
   const middleware: LanguageModelMiddleware = {
     name: "harness-transport-budget-v2",
     async wrapGenerate(context, next) {
-      before(context.input, context.model.provider); const started = performance.now(); let completed = false;
+      before(context.input, context.model); const started = performance.now(); let completed = false;
       try { const result = await next(); record(result.usage); completed = true; return result; }
       catch (error) { recordFailure(error, context.model.provider); throw error; }
       finally { if (modelTimings.length < 128) modelTimings.push({ durationMs: performance.now() - started, firstTokenMs: null, completed }); }
     },
     async wrapStream(context, next) {
-      before(context.input, context.model.provider); const started = performance.now(); let firstTokenMs: number | null = null;
+      before(context.input, context.model); const started = performance.now(); let firstTokenMs: number | null = null;
       try {
         const stream = await next();
         return (async function* () {

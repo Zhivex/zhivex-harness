@@ -1,0 +1,5 @@
+{
+  "name": "@zhivex-internal/assistant-services",
+  "private": true,
+  "type": "module"
+}

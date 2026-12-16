@@ -179,7 +179,7 @@ test("application client bundles without loading the host, SQLite or the agent r
 });
 
 test('application projections have no runtime or declaration dependency on host modules', async () => {
-  const contracts = await Bun.file(path.resolve(import.meta.dir, '../packages/core/src/application/contracts.ts')).text();
+  const contracts = await Bun.file(path.resolve(import.meta.dir, '../packages/contracts/src/application.ts')).text();
   expect(sourceDependencies(contracts)).toEqual([]);
   expect(architectureViolations('src/application/contracts.ts', 'import type {Host} from "./host.js";')).toHaveLength(1);
   expect(architectureViolations('src/engine/application-protocol.ts', 'export type {Host} from "../application/host.js";')).toHaveLength(1);
@@ -192,4 +192,17 @@ test('application projections have no runtime or declaration dependency on host 
   expect(output).not.toMatch(/node:|process\.|Buffer|require\(|connectCoordinator|createHarness|@zhivex-ai\/agents/);
   const exports = JSON.parse(execFileSync('node', ['--input-type=module', '-e', 'const module = await import(process.argv[1]); console.log(JSON.stringify(module));', 'data:text/javascript,' + encodeURIComponent(output)], {encoding: 'utf8'}));
   expect(exports).toEqual({APPLICATION_PROJECTION_VERSION: 1, APPLICATION_PROTOCOL_VERSION: 1});
+});
+
+test("private workspaces preserve direction for type, runtime and dynamic imports", () => {
+  for (const [file, source] of [
+    ["packages/contracts/src/view.ts", 'import type { X } from "zod";'],
+    ["packages/providers/src/model.ts", 'export * from "../../core/src/runtime/harness.js";'],
+    ["packages/kernel/src/config.ts", 'import("../../providers/src/providers.js");'],
+    ["packages/code-services/src/repository.ts", 'import "../../assistant-services/src/contracts.js";'],
+    ["packages/application/src/client.ts", 'import(target);'],
+    ["packages/cli/src/index.ts", 'import "../../kernel/src/errors.js";'],
+    ["packages/core/src/runtime/run.ts", 'import "@zhivex-internal/kernel";']
+  ] as const) expect(architectureViolations(file, source).length).toBeGreaterThan(0);
+  expect(architectureViolations("packages/providers/src/model.ts", 'import "../../kernel/src/errors.js";')).toEqual([]);
 });
