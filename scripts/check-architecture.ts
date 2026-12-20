@@ -52,6 +52,12 @@ const resolveSource = (file: string, target: string) => {
 // specifiers would survive --packages external and fail for installed users.
 const allowedEdges: Record<string, readonly string[]> = {
   contracts: [], kernel: [], providers: ["kernel"], execution: [],
+  sqlite: [], workspace: ["sqlite", "kernel", "execution"],
+  persistence: ["sqlite", "kernel", "workspace"],
+  oci: ["execution", "workspace", "kernel"],
+  integrations: ["kernel", "workspace"],
+  mcp: ["integrations", "oci", "execution", "persistence"],
+  tools: ["kernel", "workspace", "oci"],
   application: ["contracts"], "code-services": [], "assistant-services": []
 };
 const privateOwner = (file: string) => /^packages\/([^/]+)\/src\//.exec(file)?.[1];

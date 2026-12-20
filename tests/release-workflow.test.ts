@@ -148,7 +148,9 @@ describe("release workflow version source", () => {
     const manifest = await Bun.file(path.join(workspace, "package.json")).json();
     expect(manifest.workspaces).toEqual([
       "packages/core", "packages/cli", "packages/contracts", "packages/kernel", "packages/providers",
-      "packages/execution", "packages/application", "packages/code-services", "packages/assistant-services"
+      "packages/execution", "packages/application", "packages/code-services", "packages/assistant-services",
+      "packages/sqlite", "packages/workspace", "packages/persistence", "packages/oci",
+      "packages/integrations", "packages/mcp", "packages/tools"
     ]);
     expect(manifest.scripts.test).not.toContain("desktop");
     expect(manifest.scripts.check).toBe("bun run check:static && bun run test && bun run check:smoke");

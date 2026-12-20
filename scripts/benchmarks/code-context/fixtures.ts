@@ -4,12 +4,12 @@ import { encodeLosslessLines } from '../../../packages/core/src/context/lossless
 export const hash = (s:string) => createHash('sha256').update(s).digest('hex');
 export const tasks = ['path-policy','text-integrity'] as const;
 export async function fixture(task:typeof tasks[number], size:4|6) {
-  const sourcePath=`packages/core/src/workspace/${task}.ts`;
+  const sourcePath=`packages/workspace/src/${task}.ts`;
   const original=await readFile(sourcePath,'utf8');
   const buggy=task==='path-policy' ? original.replaceAll('.toLowerCase()', '.toLocaleLowerCase("tr")') : original.replace('code >= 0x80 && code <= 0x9f','code >= 0x80 && code < 0x9f');
   if(buggy===original)throw Error('Fault injection did not apply');
   const early=hash(`${task}:${size}:early`).slice(0,20), late=hash(`${task}:${size}:late`).slice(0,20);
-  const sources=['packages/core/src/workspace/file-security.ts','packages/core/src/workspace/edit-contracts.ts','packages/core/src/workspace/workspace.ts','packages/core/src/workspace/change-envelope.ts'];
+  const sources=['packages/workspace/src/file-security.ts','packages/workspace/src/edit-contracts.ts','packages/workspace/src/workspace.ts','packages/workspace/src/change-envelope.ts'];
   let pool='';const provenance:Record<string,string>={[sourcePath]:hash(original)};
   for(const p of sources){const s=await readFile(p,'utf8');provenance[p]=hash(s);pool+=`\n// SOURCE ${p}\n${s}\n`;}
   // Contiguous real source excerpts, never generated repetition or random padding.

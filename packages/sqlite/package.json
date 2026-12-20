@@ -1,0 +1,5 @@
+{
+  "name": "@zhivex-internal/sqlite",
+  "private": true,
+  "type": "module"
+}

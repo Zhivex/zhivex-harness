@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import {readFile, readdir, lstat} from 'node:fs/promises';
 const json = async (name: string) => JSON.parse(await readFile(name, 'utf8'));
 const root = await json('package.json'), core = await json('packages/core/package.json');
-assert.deepEqual(root.workspaces, ['packages/core', 'packages/cli', 'packages/contracts', 'packages/kernel', 'packages/providers', 'packages/execution', 'packages/application', 'packages/code-services', 'packages/assistant-services']);
+assert.deepEqual(root.workspaces, ['packages/core', 'packages/cli', 'packages/contracts', 'packages/kernel', 'packages/providers',
+  'packages/execution', 'packages/application', 'packages/code-services', 'packages/assistant-services',
+  'packages/sqlite', 'packages/workspace', 'packages/persistence', 'packages/oci',
+  'packages/integrations', 'packages/mcp', 'packages/tools']);
 assert.equal(core.version, root.version, 'The internal core package must match published runtime version');
 assert.deepEqual(core.engines, root.engines);
 assert.equal(core.private, true);

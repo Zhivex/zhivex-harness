@@ -13,6 +13,8 @@ import {
   loadHarnessMcpConfiguration,
   normalizeHarnessMcpConfiguration
 } from "../packages/core/src/integrations/mcp.js";
+import { createInjectedMcpTools } from "../packages/integrations/src/mcp.js";
+import { HARNESS_VERSION } from "../packages/core/src/version.js";
 import { createHarness, runHarness } from "../packages/core/src/runtime/harness.js";
 
 const readOnlyConfiguration = () => normalizeHarnessMcpConfiguration({
@@ -122,6 +124,24 @@ describe("governed MCP", () => {
     });
   });
 
+  test("isolated MCP discovery cannot fall back to HTTP without an admitted client", async () => {
+    const configuration = normalizeHarnessMcpConfiguration({
+      schemaVersion: 1,
+      servers: [{
+        name: "remote", transport: "http", url: "https://mcp.example.invalid/rpc",
+        includeTools: ["lookup"], permissions: ["network"]
+      }]
+    });
+    let dispatched = false;
+    const fetchImplementation: typeof fetch = Object.assign(async (): Promise<Response> => {
+      dispatched = true;
+      throw new Error("Unexpected network request");
+    }, { preconnect: fetch.preconnect });
+    await expect(createInjectedMcpTools(configuration, { fetchImplementation }))
+      .rejects.toThrow("requires an injected custom client");
+    expect(dispatched).toBe(false);
+  });
+
   test("performs a bounded Streamable HTTP handshake and carries the negotiated session", async () => {
     const configuration = normalizeHarnessMcpConfiguration({
       schemaVersion: 1,
@@ -180,6 +200,9 @@ describe("governed MCP", () => {
     });
     await expect(httpClient.callTool({ name: "lookup", arguments: { query: "state" } })).resolves.toMatchObject({
       content: [{ type: "text", text: "bounded" }]
+    });
+    expect(requests[0]?.body.params).toMatchObject({
+      clientInfo: { name: "zhivex-harness", version: HARNESS_VERSION }
     });
     expect(requests.map((request) => request.body.method)).toEqual([
       "initialize",

@@ -196,6 +196,18 @@ test('application projections have no runtime or declaration dependency on host 
 
 test("private workspaces preserve direction for type, runtime and dynamic imports", () => {
   for (const [file, source] of [
+    ["packages/sqlite/src/access.ts", 'import type { Workspace } from "../../workspace/src/workspace.js";'],
+    ["packages/workspace/src/lock.ts", 'export * from "../../persistence/src/sessions.js";'],
+    ["packages/execution/src/process.ts", 'import "../../oci/src/oci-runtime.js";'],
+    ["packages/workspace/src/edits.ts", 'import("../../oci/src/execution-patch.js");'],
+    ["packages/oci/src/runtime.ts", 'import type { Store } from "../../persistence/src/operations.js";'],
+    ["packages/persistence/src/backup.ts", 'import "../../core/src/runtime/harness.js";'],
+    ["packages/tools/src/workspace.ts", 'import "../../core/src/runtime/harness.js";'],
+    ["packages/tools/src/shared.ts", 'import type { Client } from "../../mcp/src/mcp-stdio-client.js";'],
+    ["packages/integrations/src/http.ts", 'export * from "../../mcp/src/mcp-host-session.js";'],
+    ["packages/mcp/src/session.ts", 'import("../../core/src/execution/mcp-oci-server.js");'],
+    ["packages/oci/src/channel.ts", 'import "../../mcp/src/mcp-oci-channel.js";'],
+    ["packages/persistence/src/journal.ts", 'import type { Proposal } from "../../mcp/src/mcp-stdio-admission.js";'],
     ["packages/contracts/src/view.ts", 'import type { X } from "zod";'],
     ["packages/providers/src/model.ts", 'export * from "../../core/src/runtime/harness.js";'],
     ["packages/kernel/src/config.ts", 'import("../../providers/src/providers.js");'],

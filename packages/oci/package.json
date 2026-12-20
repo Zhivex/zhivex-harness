@@ -1,0 +1,5 @@
+{
+  "name": "@zhivex-internal/oci",
+  "private": true,
+  "type": "module"
+}

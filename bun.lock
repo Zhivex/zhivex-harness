@@ -70,11 +70,32 @@
     "packages/execution": {
       "name": "@zhivex-internal/execution",
     },
+    "packages/integrations": {
+      "name": "@zhivex-internal/integrations",
+    },
     "packages/kernel": {
       "name": "@zhivex-internal/kernel",
     },
+    "packages/mcp": {
+      "name": "@zhivex-internal/mcp",
+    },
+    "packages/oci": {
+      "name": "@zhivex-internal/oci",
+    },
+    "packages/persistence": {
+      "name": "@zhivex-internal/persistence",
+    },
     "packages/providers": {
       "name": "@zhivex-internal/providers",
+    },
+    "packages/sqlite": {
+      "name": "@zhivex-internal/sqlite",
+    },
+    "packages/tools": {
+      "name": "@zhivex-internal/tools",
+    },
+    "packages/workspace": {
+      "name": "@zhivex-internal/workspace",
     },
   },
   "overrides": {
@@ -278,9 +299,23 @@
 
     "@zhivex-internal/execution": ["@zhivex-internal/execution@workspace:packages/execution"],
 
+    "@zhivex-internal/integrations": ["@zhivex-internal/integrations@workspace:packages/integrations"],
+
     "@zhivex-internal/kernel": ["@zhivex-internal/kernel@workspace:packages/kernel"],
 
+    "@zhivex-internal/mcp": ["@zhivex-internal/mcp@workspace:packages/mcp"],
+
+    "@zhivex-internal/oci": ["@zhivex-internal/oci@workspace:packages/oci"],
+
+    "@zhivex-internal/persistence": ["@zhivex-internal/persistence@workspace:packages/persistence"],
+
     "@zhivex-internal/providers": ["@zhivex-internal/providers@workspace:packages/providers"],
+
+    "@zhivex-internal/sqlite": ["@zhivex-internal/sqlite@workspace:packages/sqlite"],
+
+    "@zhivex-internal/tools": ["@zhivex-internal/tools@workspace:packages/tools"],
+
+    "@zhivex-internal/workspace": ["@zhivex-internal/workspace@workspace:packages/workspace"],
 
     "agent-base": ["agent-base@7.1.4", "", {}, "sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ=="],
 

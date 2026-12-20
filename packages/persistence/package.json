@@ -1,0 +1,5 @@
+{
+  "name": "@zhivex-internal/persistence",
+  "private": true,
+  "type": "module"
+}

@@ -1,7 +1,8 @@
 # Source architecture
 
-Harness builds one runtime from core and seven private workspaces.
-[ADR 0003](adr/0003-private-workspaces.md) records their dependency graph and
+Harness builds one runtime from core and fourteen private workspaces.
+[ADR 0004](adr/0004-storage-and-execution.md) extends the dependency graph in
+[ADR 0003](adr/0003-private-workspaces.md). Both use the same
 [public inventory](../contracts/api-inventory.json). Code builds separately in
 `packages/cli`. The Electron application is maintained in the separate
 [zhivex-app repository](https://github.com/Zhivex/zhivex-app). Additive public
@@ -81,6 +82,25 @@ checkout, run `bun run architecture:check ../zhivex-app`.
 
 The following modules keep the existing entrypoints. Internal modules own
 individual operations and share the same errors, schemas and lock owners.
+The workspace, persistence and OCI implementations live under
+`packages/workspace/src`, `packages/persistence/src` and `packages/oci/src`.
+Both the mutation lock and the session store use `packages/sqlite/src`.
+Core supplies the Harness version to the HTTP client and assembles governance reports.
+
+## Integrations and isolated MCP
+
+| Private package | Allowed private dependencies | Responsibility |
+| --- | --- | --- |
+| integrations | kernel, workspace | Configuration, HTTP transport, resource deadlines, tool discovery and approvals |
+| mcp | integrations, oci, execution, persistence | Stdio admission, host sessions, container channels, journal adapters and cleanup |
+| tools | kernel, workspace, oci | Local and isolated tools, shared approval metadata and registration |
+
+The public MCP facade binds the runtime version at composition time. Both
+HTTP protocols use it. The isolated stdio path receives an admitted client
+and has no HTTP fallback. The transport supplies its error class to the
+journal so the persistence layer can distinguish pre-dispatch failures
+without importing MCP. Core re-exports the original modules so receipt
+identity, class identity and session ownership survive the extraction.
 
 | Facade | Internal responsibilities |
 | --- | --- |
@@ -119,8 +139,9 @@ by responsibility:
 | `run-approvals.ts` | Pending decision notifications, explicit review and approval receipts |
 | `run-finalization.ts` | Reconciliation of the matching checkpoint revision and interrupted runs |
 | `terminal-receipt.ts` | Completing a run from one approved local-tool receipt |
-Workspace tool definitions live in `src/tools/workspace.ts`; isolated execution
-tools live in `src/tools/execution.ts`. `src/tools/shared.ts` owns their common
+
+Workspace tool definitions live in `packages/tools/src/workspace.ts`; isolated execution
+tools live in `packages/tools/src/execution.ts`. `packages/tools/src/shared.ts` owns their common
 approval metadata, verifier diagnostics and terminal checkpoint identity.
 Tools must not load the harness composition root. Existing public tool factories
 remain available through `src/runtime/harness.ts` and the package root.

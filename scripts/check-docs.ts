@@ -588,7 +588,7 @@ if (manifest.version.startsWith("0.9.")) {
   const repositoryEditing = await readFile(path.join(workspace, "docs", "REPOSITORY_EDITING.md"), "utf8");
   const executionEnvironments = await readFile(path.join(workspace, "docs", "EXECUTION_ENVIRONMENTS.md"), "utf8");
   const source = `${await readFile(path.join(workspace, "packages/core/src", "runtime", "harness.ts"), "utf8")}\n${
-    await readFile(path.join(workspace, "packages/core/src", "workspace", "change-envelope.ts"), "utf8")
+    await readFile(path.join(workspace, "packages/workspace/src", "change-envelope.ts"), "utf8")
   }\n${await readFile(path.join(workspace, "packages/core/src", "cli.ts"), "utf8")}`;
   for (const heading of [
     "## What it proves",
@@ -694,7 +694,7 @@ if (manifest.version.startsWith("0.10.") || manifest.version.startsWith("0.11.")
   const runtimeSource = await Promise.all(runtimeFiles.filter(file => file.endsWith(".ts"))
     .map(file => readFile(path.join(coreRoot, file), "utf8")));
   const packageManagerSource = await readFile(path.join(workspace, "packages/execution/src", "package-manager.ts"), "utf8");
-  const sqliteSource = await readFile(path.join(workspace, "packages/core/src", "persistence", "sqlite-database.ts"), "utf8");
+  const sqliteSource = await readFile(path.join(workspace, "packages/sqlite/src", "sqlite-database.ts"), "utf8");
   const processSource = await readFile(path.join(workspace, "packages/execution/src", "process-runtime.ts"), "utf8");
 
   if (

@@ -463,6 +463,13 @@
     "packages/execution",
     "packages/application",
     "packages/code-services",
-    "packages/assistant-services"
+    "packages/assistant-services",
+    "packages/sqlite",
+    "packages/workspace",
+    "packages/persistence",
+    "packages/oci",
+    "packages/integrations",
+    "packages/mcp",
+    "packages/tools"
   ]
 }
