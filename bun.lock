@@ -10,7 +10,7 @@
         "@zhivex-ai/azure-openai": "0.8.1",
         "@zhivex-ai/bedrock": "2.1.4",
         "@zhivex-ai/core": "1.41.2",
-        "@zhivex-ai/gemini": "0.16.1",
+        "@zhivex-ai/gemini": "0.17.0",
         "@zhivex-ai/meta": "0.4.0",
         "@zhivex-ai/openai": "0.19.1",
         "@zhivex-ai/qwen": "0.20.1",
@@ -254,7 +254,7 @@
 
     "@zhivex-ai/core": ["@zhivex-ai/core@1.41.2", "", { "dependencies": { "ws": "^8.23.1", "zod": "^4.6.7" }, "peerDependencies": { "@opentelemetry/api": "^1.9.0" }, "optionalPeers": ["@opentelemetry/api"] }, "sha512-ReIk5EuNR7lurdGO32VaGlxD9eWMbtle5TMbWjqJ8zsOUZnI7SswZRM7LtZRzyF68CbHzkp4ad4b2v1QGgVufg=="],
 
-    "@zhivex-ai/gemini": ["@zhivex-ai/gemini@0.16.1", "", { "dependencies": { "@zhivex-ai/core": "^1.41.2", "zod": "^4.6.7" } }, "sha512-+5s/qrz9RQIr44puhjbX3DSduPre71JKI7vVsNduquZfPidvW6DYUDy5PMMk5b5z8EcCkcVzeMpfjyu6Y0U9Hw=="],
+    "@zhivex-ai/gemini": ["@zhivex-ai/gemini@0.17.0", "", { "dependencies": { "@zhivex-ai/core": "^1.41.4", "zod": "^4.6.7" } }, "sha512-wWGEAVOH5Yuiv9XHi+2wwKdWkwO1VO77Vp/0QuwMyI7jrv/RlvshtS5s6rUHOpP7ZhgX7aTAIJ/BdbTTAryM/w=="],
 
     "@zhivex-ai/harness": ["@zhivex-ai/harness@link:.", { "bin": { "zhivex-harness": "./dist/cli.js", "zhx": "./dist/zhx.js", "zhx-acp": "./dist/acp-cli.js" } }],
 
@@ -415,6 +415,8 @@
     "zod": ["zod@4.6.7", "", {}, "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="],
 
     "@anthropic-ai/sdk/@opentelemetry/api": ["@opentelemetry/api@1.10.0", "", {}, "sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ=="],
+
+    "@zhivex-ai/vertex/@zhivex-ai/gemini": ["@zhivex-ai/gemini@0.16.1", "", { "dependencies": { "@zhivex-ai/core": "^1.41.2", "zod": "^4.6.7" } }, "sha512-+5s/qrz9RQIr44puhjbX3DSduPre71JKI7vVsNduquZfPidvW6DYUDy5PMMk5b5z8EcCkcVzeMpfjyu6Y0U9Hw=="],
 
     "google-gax/@opentelemetry/api": ["@opentelemetry/api@1.10.0", "", {}, "sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ=="],
   }
